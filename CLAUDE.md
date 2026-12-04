@@ -122,6 +122,7 @@ The `prompts/` directory stores reusable operational system prompts:
 | File | Description |
 |---|---|
 | `plateforme_aide_humanitaire_professionnelle.md` | **Humanitarian & professional aid platform** — 12 specialized agents covering employment, housing, legal orientation, health access, social resources, CV/cover letter writing, non-clinical psychosocial support, and multilingual communication. Includes emergency numbers, ethical rules, action plan format, and Supabase schema extension. |
+| `ecosysteme_investissement_complet.md` | **Investment ecosystem** — 58 investment means ranked from hardest to easiest (score /10 on capital, knowledge, time, risk, complexity), 9 tax wrappers, 5-layer ecosystem (roots, soil, trunk, branches, canopy) with flows and "ET" symbioses, level-up rules, life-stage paths, 12 agents, anti-fraud and compliance rules, LangGraph state machine, Supabase extension. Educational only, never personalized investment advice. |
 | `Concepteur_IA_multi_agents_complet` | Master system prompt for the full platform |
 | `Prompt_Ultime_Creation_Livres_IA` | Book generation pipeline (all genres, KDP-ready) |
 | `prompt_atlas_spiritualites_religions_traditions` | World spiritualities comparative atlas |
@@ -136,3 +137,12 @@ This module extends the base schema with:
 - `ressources_locales` — services and organizations indexed by department/region
 - `documents_produits` — generated CVs, letters, administrative documents
 - `plans_action` — steps, deadlines, status (done / in progress / to do)
+
+## Investment Ecosystem Module
+
+- **Single data source**: `site/js/investissement-data.js` holds the ranked means, criteria, levels, foundations and wrappers. The page `site/investissement.html` (rendered by `site/js/investissement.js`) and the ranking tables in `prompts/ecosysteme_investissement_complet.md` both come from it — update the data file first, then run `node scripts/generer_tables_investissement.js` to regenerate the prompt tables (it also checks), keeping the order strictly from hardest to easiest.
+- **Scoring**: five criteria scored 0–2 (half points allowed), summed to /10; levels N5 (≥ 8.5) down to N0 (≤ 1). Flag "⚠️ piège" means easy to access but hard to succeed at.
+- **Regulatory figures** (ceilings, rates, tax rules) are reference values to re-verify before use; never state a regulated savings rate without checking an official source.
+- **Safety**: users in financial difficulty are routed to foundations and the humanitarian module, never to risky products.
+
+Additional Supabase tables: `profils_investisseurs`, `moyens_investissement`, `enveloppes`, `ecosystemes`, `plans_investissement`, `verifications_conformite`, `valeurs_reglementaires`.
