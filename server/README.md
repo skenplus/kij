@@ -57,6 +57,55 @@ Un service gratuit s'endort après ~15 min d'inactivité ; le premier message ap
 période d'inactivité peut prendre 30-50s (cold start). C'est acceptable pour une démo,
 à upgrader vers un plan payant si le trafic devient régulier.
 
+## Fabrique autonome d'agents (`fabrique/`)
+
+À partir d'une mission, la fabrique crée des agents et des sous-agents **sans intervention humaine** et les inscrit au Registre (`/agents`). Pour cela, elle :
+
+1. découpe la mission ;
+2. réutilise un agent existant avant d'en créer un ;
+3. compose une équipe (3 agents au plus, 2 sous-agents au plus par agent) ;
+4. rédige les fiches et les prompts ;
+5. les fait valider par des règles fixes et par une revue de sécurité ;
+6. teste chaque agent sur son cas de test, avec un juge qui tourne sur un autre modèle.
+
+Elle est faite de ses propres agents, inscrits au Registre :
+
+- AG-2026-001 fabrique-agents, avec ses sous-agents .1 analyste-mission et .2 redacteur-fiches ;
+- AG-2026-002 qa-agents, avec son sous-agent .1 revue-securite-prompts.
+
+Leurs prompts se lisent et se modifient dans `agents/agents.json`. Le périmètre autorisé est décrit dans `agents/MISSION.md`.
+
+```bash
+cd server
+npm install
+npm test                                              # 31 tests, client simulé, aucun appel réel
+npm run fabrique -- mission "Corriger l'orthographe des pages du site et produire un rapport"
+npm run fabrique -- mission --fichier ../agents/missions/exemple-noyau-phase1.md
+npm run fabrique -- etat                              # liste du Registre
+npm run fabrique -- executer AG-2026-003 "<entrée>"  # exécute un agent (délégation comprise)
+npm run fabrique -- verifier                          # contrôle agents.json, régénère CSV, fiches, exports
+```
+
+| Variable | Défaut | Rôle |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | — | Clé Claude (ou `ant auth login`). |
+| `FABRIQUE_ACTIVE` | `1` | `0` arrête tout, relu avant chaque appel. |
+| `FABRIQUE_MAX_APPELS` | `60` | Appels à l'API au plus par mission ou exécution. |
+| `FABRIQUE_PLAFOND_USD` | `3` | Coût estimé au plus, en dollars (tarifs à revérifier). |
+| `FABRIQUE_MAX_TOKENS` | `32000` | Jetons de sortie au plus par appel (en streaming). |
+| `FABRIQUE_REGISTRE` | `../agents` | Dossier du Registre. |
+
+Choix techniques :
+
+- **API utilisée** : Messages API, via `client.beta.messages.stream`. Chaque appel passe par un `Budget` qui applique l'interrupteur et les plafonds.
+- **Réflexion et effort** : réflexion adaptative, et `output_config.effort` réglé agent par agent.
+- **Format des réponses** : sorties structurées (`output_config.format`, schéma JSON) pour l'analyse, le plan, les fiches, la revue et les verdicts.
+- **Refus du modèle** : repli côté serveur (`fallbacks: "default"`, bêta `server-side-fallback-2026-07-01`) pour Opus 5.5 et Sonnet 5.5. Pas de repli pour Haiku 5.5, qui n'en a pas.
+- **Délégation** : un agent délègue à ses sous-agents par l'outil `deleguer`, dans une boucle d'outils manuelle (8 tours au plus). L'entrée est validée par le code, et un sous-agent ne reçoit aucun outil.
+- **Données personnelles** : toute entrée est anonymisée avant l'appel.
+
+Autre voie possible : les Claude Managed Agents, où Anthropic héberge la boucle et l'environnement d'exécution. C'est en bêta, la durée des sessions est facturée en plus des jetons, et il faut créer des ressources sur le compte Anthropic, ce qui exige votre accord.
+
 ## Sécurité
 
 - La clé API ne quitte jamais le serveur : le navigateur ne parle qu'à ce backend.
