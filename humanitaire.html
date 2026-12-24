@@ -5,26 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Module d'aide humanitaire et professionnelle — emploi, logement, droits, santé, formation, soutien sans jugement." />
   <title>Aide humanitaire &amp; professionnelle — KIJ</title>
+  <meta name="theme-color" content="#ffd0a6" />
+  <link rel="icon" type="image/svg+xml" href="marque.svg" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
 
+<!-- HEADER -->
 <header class="header">
   <div class="container">
-    <nav class="nav">
-      <a href="index.html" class="nav-logo"><div class="logo-icon">K</div>KIJ<span>.</span></a>
+    <nav class="nav" aria-label="Menu principal">
+      <a href="index.html" class="nav-logo"><img class="marque" src="marque.svg" alt="" width="40" height="40" /><span>KIJ<span class="point">.</span></span></a>
       <div class="nav-links">
         <a href="index.html">Accueil</a>
-        <a href="plateforme.html">Plateforme IA</a>
-        <a href="humanitaire.html" class="active">Aide humanitaire</a>
+        <a href="contact.html">Trouver de l'aide</a>
+        <a href="humanitaire.html" class="active" aria-current="page">Aide humanitaire</a>
+        <a href="plateforme.html">Le projet</a>
         <a href="apropos.html">À propos</a>
-        <a href="contact.html" class="nav-cta">Contact</a>
       </div>
-      <button class="hamburger" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
+      <button class="hamburger" type="button" aria-label="Menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
     </nav>
-    <nav class="mobile-menu">
-      <a href="index.html">Accueil</a><a href="plateforme.html">Plateforme IA</a>
-      <a href="humanitaire.html">Aide humanitaire</a><a href="apropos.html">À propos</a><a href="contact.html">Contact</a>
+    <nav class="mobile-menu" aria-label="Menu">
+        <a href="index.html">Accueil</a>
+        <a href="contact.html">Trouver de l'aide</a>
+        <a href="humanitaire.html" class="active" aria-current="page">Aide humanitaire</a>
+        <a href="plateforme.html">Le projet</a>
+        <a href="apropos.html">À propos</a>
     </nav>
   </div>
 </header>
@@ -32,21 +40,13 @@
 <!-- PAGE HERO -->
 <section class="page-hero">
   <div class="container">
-    <nav class="breadcrumb">
-      <a href="index.html">Accueil</a><span>/</span><span>Aide humanitaire &amp; professionnelle</span>
-    </nav>
     <h1>Une aide concrète,<br />sans jugement</h1>
     <p>Un accompagnement IA bienveillant pour les personnes en situation de vulnérabilité — emploi, logement, droits, santé, formation et orientation sociale.</p>
   </div>
 </section>
 
 <!-- URGENCE ENCART -->
-<div style="background:#b91c1c; padding:14px 0;">
-  <div class="container" style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
-    <span style="color:#fff; font-weight:700; font-size:.95rem;">🚨 Urgence vitale ?</span>
-    <span style="color:rgba(255,255,255,.85); font-size:.9rem;">Suicide → <strong style="color:#fff;">3114</strong> · Violences → <strong style="color:#fff;">3919</strong> · Hébergement → <strong style="color:#fff;">115</strong> · Enfant → <strong style="color:#fff;">119</strong> · SAMU → <strong style="color:#fff;">15</strong></span>
-  </div>
-</div>
+<div class="container"><a class="alerte" href="contact.html#urgence"><span>En danger ? Appelez</span><span class="aide-appel">Les numéros</span></a></div>
 
 <!-- QUI EST CONCERNÉ -->
 <section class="section">
@@ -57,32 +57,32 @@
     </div>
     <div class="grid-3">
       <div class="card">
-        <div class="card-icon icon-orange">👤</div>
+        <div class="card-icon"><svg class="dessin" viewBox="0 0 120 96" aria-hidden="true"><path class="v" d="M44 28v-6a10 10 0 0 1 10-10h12a10 10 0 0 1 10 10v6"/><rect x="12" y="28" width="96" height="58" rx="11"/><g transform="translate(60 56) scale(1)"><circle class="p" cx="-13" cy="-4" r="4"/><circle class="p" cx="13" cy="-4" r="4"/><path class="v" d="M-11 5q11 13 22 0"/></g></svg></div>
         <h3>Demandeurs d'emploi</h3>
         <p>Personnes en recherche longue, sans réseau, avec CV obsolète ou trou dans le parcours.</p>
       </div>
       <div class="card">
-        <div class="card-icon icon-blue">🌍</div>
+        <div class="card-icon"><svg class="dessin" viewBox="0 0 120 96" aria-hidden="true"><circle cx="60" cy="48" r="40"/><path class="v" d="M30 22q30 13 60 0M30 74q30-13 60 0"/><g transform="translate(60 46) scale(0.85)"><circle class="p" cx="-13" cy="-4" r="4"/><circle class="p" cx="13" cy="-4" r="4"/><path class="v" d="M-11 5q11 13 22 0"/></g></svg></div>
         <h3>Réfugiés &amp; migrants</h3>
         <p>Personnes arrivées récemment, en démarche de régularisation, sans couverture santé ni logement stable.</p>
       </div>
       <div class="card">
-        <div class="card-icon icon-red">🏠</div>
+        <div class="card-icon"><svg class="dessin" viewBox="0 0 120 96" aria-hidden="true"><path d="M24 42v44h72V42"/><path d="M12 48 60 10l48 38z"/><g transform="translate(60 64) scale(0.8)"><circle class="p" cx="-13" cy="-4" r="4"/><circle class="p" cx="13" cy="-4" r="4"/><path class="v" d="M-11 5q11 13 22 0"/></g></svg></div>
         <h3>Personnes sans logement</h3>
         <p>Sans domicile fixe, en hébergement précaire ou face à une procédure d'expulsion.</p>
       </div>
       <div class="card">
-        <div class="card-icon icon-purple">💪</div>
+        <div class="card-icon"><svg class="dessin" viewBox="0 0 120 96" aria-hidden="true"><path d="m60 6 40 14v28c0 22-18 34-40 42-22-8-40-20-40-42V20z"/><g transform="translate(60 45) scale(1)"><circle class="p" cx="-13" cy="-4" r="4"/><circle class="p" cx="13" cy="-4" r="4"/><path class="v" d="M-11 5q11 13 22 0"/></g></svg></div>
         <h3>Personnes en reconversion</h3>
         <p>Après licenciement, burn-out ou réorientation volontaire, sans ressources pour se former.</p>
       </div>
       <div class="card">
-        <div class="card-icon icon-teal">🎓</div>
+        <div class="card-icon"><svg class="dessin" viewBox="0 0 120 96" aria-hidden="true"><path class="v" d="M45 26v-6a15 15 0 0 1 30 0v6"/><rect x="24" y="25" width="72" height="64" rx="18"/><g transform="translate(60 56) scale(1)"><circle class="p" cx="-13" cy="-4" r="4"/><circle class="p" cx="13" cy="-4" r="4"/><path class="v" d="M-11 5q11 13 22 0"/></g></svg></div>
         <h3>Jeunes en rupture</h3>
         <p>Étudiants ou jeunes adultes sans logement stable, sans revenus ou sans soutien familial.</p>
       </div>
       <div class="card">
-        <div class="card-icon icon-green">🤲</div>
+        <div class="card-icon"><svg class="dessin" viewBox="0 0 120 96" aria-hidden="true"><path d="M60 90C22 64 12 46 14 32c3-20 32-24 46-4 14-20 43-16 46 4 2 14-8 32-46 58z"/><g transform="translate(60 44) scale(1)"><circle class="p" cx="-13" cy="-4" r="4"/><circle class="p" cx="13" cy="-4" r="4"/><path class="v" d="M-11 5q11 13 22 0"/></g></svg></div>
         <h3>Victimes de violence</h3>
         <p>Personnes sortant d'une situation de violence, cherchant sécurité, emploi et reconstruction.</p>
       </div>
@@ -170,45 +170,45 @@
       <p>Des documents concrets, directement utilisables, adaptés à chaque situation.</p>
     </div>
     <div class="grid-4">
-      <div class="card" style="text-align:center; padding:24px 16px;">
-        <div style="font-size:2rem; margin-bottom:12px;">📄</div>
+      <div class="card">
+        <div class="card-icon"><svg class="dessin" viewBox="0 0 120 96" aria-hidden="true"><path d="M28 7h44l20 20v62H28z"/><path d="M72 7v20h20"/><g transform="translate(60 56) scale(0.9)"><circle class="p" cx="-13" cy="-4" r="4"/><circle class="p" cx="13" cy="-4" r="4"/><path class="v" d="M-11 5q11 13 22 0"/></g></svg></div>
         <h4>CV</h4>
-        <p style="font-size:.87rem;">Adapté au secteur, valorisant les compétences réelles.</p>
+        <p>Adapté au secteur, valorisant les compétences réelles.</p>
       </div>
-      <div class="card" style="text-align:center; padding:24px 16px;">
-        <div style="font-size:2rem; margin-bottom:12px;">✉️</div>
+      <div class="card">
+        <div class="card-icon"><svg class="dessin" viewBox="0 0 120 96" aria-hidden="true"><path d="M32 12h56a18 18 0 0 1 18 18v24a18 18 0 0 1-18 18H60L42 89V72H32a18 18 0 0 1-18-18V30a18 18 0 0 1 18-18z"/><g transform="translate(60 41) scale(1)"><circle class="p" cx="-13" cy="-4" r="4"/><circle class="p" cx="13" cy="-4" r="4"/><path class="v" d="M-11 5q11 13 22 0"/></g></svg></div>
         <h4>Lettre de motivation</h4>
-        <p style="font-size:.87rem;">Personnalisée, sincère, adaptée à la situation.</p>
+        <p>Personnalisée, sincère, adaptée à la situation.</p>
       </div>
-      <div class="card" style="text-align:center; padding:24px 16px;">
-        <div style="font-size:2rem; margin-bottom:12px;">📋</div>
+      <div class="card">
+        <div class="card-icon"><svg class="dessin" viewBox="0 0 120 96" aria-hidden="true"><path d="M12 84V16h32l10 12h54v56z"/><g transform="translate(60 55) scale(1)"><circle class="p" cx="-13" cy="-4" r="4"/><circle class="p" cx="13" cy="-4" r="4"/><path class="v" d="M-11 5q11 13 22 0"/></g></svg></div>
         <h4>Courrier administratif</h4>
-        <p style="font-size:.87rem;">CAF, préfecture, mairie, logement social, bailleur.</p>
+        <p>CAF, préfecture, mairie, logement social, bailleur.</p>
       </div>
-      <div class="card" style="text-align:center; padding:24px 16px;">
-        <div style="font-size:2rem; margin-bottom:12px;">🗺️</div>
+      <div class="card">
+        <div class="card-icon"><svg class="dessin" viewBox="0 0 120 96" aria-hidden="true"><path class="v" d="M60 50h48v17M90 50v13"/><circle cx="37" cy="50" r="26"/><g transform="translate(37 49) scale(0.75)"><circle class="p" cx="-13" cy="-4" r="4"/><circle class="p" cx="13" cy="-4" r="4"/><path class="v" d="M-11 5q11 13 22 0"/></g></svg></div>
         <h4>Plan d'action</h4>
-        <p style="font-size:.87rem;">Priorisé sur 3 horizons avec contacts et délais.</p>
+        <p>Priorisé sur 3 horizons avec contacts et délais.</p>
       </div>
-      <div class="card" style="text-align:center; padding:24px 16px;">
-        <div style="font-size:2rem; margin-bottom:12px;">📚</div>
+      <div class="card">
+        <div class="card-icon"><svg class="dessin" viewBox="0 0 120 96" aria-hidden="true"><path d="M12 14h38q10 0 10 7 0-7 10-7h38v66H70q-10 0-10 7 0-7-10-7H12z"/><g transform="translate(60 46) scale(1)"><circle class="p" cx="-13" cy="-4" r="4"/><circle class="p" cx="13" cy="-4" r="4"/><path class="v" d="M-11 5q11 13 22 0"/></g></svg></div>
         <h4>Guide de formation</h4>
-        <p style="font-size:.87rem;">Formations adaptées, financements disponibles.</p>
+        <p>Formations adaptées, financements disponibles.</p>
       </div>
-      <div class="card" style="text-align:center; padding:24px 16px;">
-        <div style="font-size:2rem; margin-bottom:12px;">🏛️</div>
+      <div class="card">
+        <div class="card-icon"><svg class="dessin" viewBox="0 0 120 96" aria-hidden="true"><path d="M24 42v44h72V42"/><path d="M12 48 60 10l48 38z"/><g transform="translate(60 64) scale(0.8)"><circle class="p" cx="-13" cy="-4" r="4"/><circle class="p" cx="13" cy="-4" r="4"/><path class="v" d="M-11 5q11 13 22 0"/></g></svg></div>
         <h4>Liste de ressources</h4>
-        <p style="font-size:.87rem;">Associations, organismes, services par situation.</p>
+        <p>Associations, organismes, services par situation.</p>
       </div>
-      <div class="card" style="text-align:center; padding:24px 16px;">
-        <div style="font-size:2rem; margin-bottom:12px;">💬</div>
+      <div class="card">
+        <div class="card-icon"><svg class="dessin" viewBox="0 0 120 96" aria-hidden="true"><circle cx="35" cy="48" r="27"/><circle cx="85" cy="48" r="27"/><g transform="translate(35 47) scale(0.72)"><circle class="p" cx="-13" cy="-4" r="4"/><circle class="p" cx="13" cy="-4" r="4"/><path class="v" d="M-11 5q11 13 22 0"/></g><g transform="translate(85 47) scale(0.72)"><circle class="p" cx="-13" cy="-4" r="4"/><circle class="p" cx="13" cy="-4" r="4"/><path class="v" d="M-11 5q11 13 22 0"/></g></svg></div>
         <h4>Guide entretien</h4>
-        <p style="font-size:.87rem;">Questions/réponses, posture, présentation.</p>
+        <p>Questions/réponses, posture, présentation.</p>
       </div>
-      <div class="card" style="text-align:center; padding:24px 16px;">
-        <div style="font-size:2rem; margin-bottom:12px;">⚕️</div>
+      <div class="card">
+        <div class="card-icon"><svg class="dessin" viewBox="0 0 120 96" aria-hidden="true"><path d="M60 90C22 64 12 46 14 32c3-20 32-24 46-4 14-20 43-16 46 4 2 14-8 32-46 58z"/><g transform="translate(60 44) scale(1)"><circle class="p" cx="-13" cy="-4" r="4"/><circle class="p" cx="13" cy="-4" r="4"/><path class="v" d="M-11 5q11 13 22 0"/></g></svg></div>
         <h4>Droits à la santé</h4>
-        <p style="font-size:.87rem;">AME, CSS, PASS — couverture et accès aux soins.</p>
+        <p>AME, CSS, PASS — couverture et accès aux soins.</p>
       </div>
     </div>
   </div>
@@ -221,45 +221,45 @@
       <h2>Format de réponse standard</h2>
       <p>Chaque accompagnement suit une structure bienveillante et complète.</p>
     </div>
-    <div class="grid-2" style="gap:40px; align-items:start;">
+    <div class="grid-2">
       <div>
         <div class="card">
-          <div style="display:flex; flex-direction:column; gap:12px;">
-            <div style="padding:10px 14px; background:var(--light); border-radius:var(--radius-sm); border-left:3px solid var(--primary);">
-              <strong style="font-size:.85rem; color:var(--primary);">1. SITUATION COMPRISE</strong>
-              <p style="font-size:.87rem; margin-top:4px; color:var(--text-muted);">Reformulation bienveillante de la situation réelle</p>
+          <div class="liste">
+            <div>
+              <strong>1. SITUATION COMPRISE</strong>
+              <p>Reformulation bienveillante de la situation réelle</p>
             </div>
-            <div style="padding:10px 14px; background:var(--light); border-radius:var(--radius-sm); border-left:3px solid var(--secondary);">
-              <strong style="font-size:.85rem; color:var(--secondary);">2. BESOINS IDENTIFIÉS</strong>
-              <p style="font-size:.87rem; margin-top:4px; color:var(--text-muted);">Urgents · Importants · À anticiper</p>
+            <div>
+              <strong>2. BESOINS IDENTIFIÉS</strong>
+              <p>Urgents · Importants · À anticiper</p>
             </div>
-            <div style="padding:10px 14px; background:var(--light); border-radius:var(--radius-sm); border-left:3px solid var(--primary);">
-              <strong style="font-size:.85rem; color:var(--primary);">3. AGENTS ACTIVÉS</strong>
-              <p style="font-size:.87rem; margin-top:4px; color:var(--text-muted);">Liste des agents mobilisés pour la situation</p>
+            <div>
+              <strong>3. AGENTS ACTIVÉS</strong>
+              <p>Liste des agents mobilisés pour la situation</p>
             </div>
-            <div style="padding:10px 14px; background:var(--light); border-radius:var(--radius-sm); border-left:3px solid var(--secondary);">
-              <strong style="font-size:.85rem; color:var(--secondary);">4. ACCOMPAGNEMENT</strong>
-              <p style="font-size:.87rem; margin-top:4px; color:var(--text-muted);">Analyse et réponse structurée par domaine</p>
+            <div>
+              <strong>4. ACCOMPAGNEMENT</strong>
+              <p>Analyse et réponse structurée par domaine</p>
             </div>
-            <div style="padding:10px 14px; background:var(--light); border-radius:var(--radius-sm); border-left:3px solid var(--primary);">
-              <strong style="font-size:.85rem; color:var(--primary);">5. RESSOURCES &amp; CONTACTS</strong>
-              <p style="font-size:.87rem; margin-top:4px; color:var(--text-muted);">Organismes, numéros, associations adaptés</p>
+            <div>
+              <strong>5. RESSOURCES &amp; CONTACTS</strong>
+              <p>Organismes, numéros, associations adaptés</p>
             </div>
-            <div style="padding:10px 14px; background:var(--light); border-radius:var(--radius-sm); border-left:3px solid var(--green);">
-              <strong style="font-size:.85rem; color:var(--green);">6. PLAN D'ACTION</strong>
-              <p style="font-size:.87rem; margin-top:4px; color:var(--text-muted);">Aujourd'hui · 30 jours · Moyen terme</p>
+            <div>
+              <strong>6. PLAN D'ACTION</strong>
+              <p>Aujourd'hui · 30 jours · Moyen terme</p>
             </div>
           </div>
         </div>
       </div>
       <div>
-        <h3 style="margin-bottom:16px;">Ce que cette approche garantit</h3>
+        <h3>Ce que cette approche garantit</h3>
         <div class="feature-list">
-          <div class="feature-item"><div class="feature-dot" style="background:var(--green)"></div><div><strong>Bienveillance absolue</strong><p>Aucun jugement. La situation est reformulée avec respect et sans interprétation négative.</p></div></div>
-          <div class="feature-item"><div class="feature-dot" style="background:var(--green)"></div><div><strong>Clarté et accessibilité</strong><p>Langage adapté au niveau de compréhension. FALC disponible. 10 langues gérées.</p></div></div>
-          <div class="feature-item"><div class="feature-dot" style="background:var(--green)"></div><div><strong>Limites clairement indiquées</strong><p>Ce que la plateforme peut faire et ce qui nécessite un professionnel humain sont toujours distingués.</p></div></div>
-          <div class="feature-item"><div class="feature-dot" style="background:var(--green)"></div><div><strong>Urgence détectée</strong><p>Si un signal de crise est détecté, les numéros d'urgence sont fournis immédiatement.</p></div></div>
-          <div class="feature-item"><div class="feature-dot" style="background:var(--green)"></div><div><strong>Autonomisation</strong><p>L'objectif est d'aider la personne à comprendre et à agir, pas de décider à sa place.</p></div></div>
+          <div class="feature-item"><div class="feature-dot"></div><div><strong>Bienveillance absolue</strong><p>Aucun jugement. La situation est reformulée avec respect et sans interprétation négative.</p></div></div>
+          <div class="feature-item"><div class="feature-dot"></div><div><strong>Clarté et accessibilité</strong><p>Langage adapté au niveau de compréhension. FALC disponible. 10 langues gérées.</p></div></div>
+          <div class="feature-item"><div class="feature-dot"></div><div><strong>Limites clairement indiquées</strong><p>Ce que la plateforme peut faire et ce qui nécessite un professionnel humain sont toujours distingués.</p></div></div>
+          <div class="feature-item"><div class="feature-dot"></div><div><strong>Urgence détectée</strong><p>Si un signal de crise est détecté, les numéros d'urgence sont fournis immédiatement.</p></div></div>
+          <div class="feature-item"><div class="feature-dot"></div><div><strong>Autonomisation</strong><p>L'objectif est d'aider la personne à comprendre et à agir, pas de décider à sa place.</p></div></div>
         </div>
       </div>
     </div>
@@ -270,7 +270,7 @@
 <section class="section" id="urgence">
   <div class="container">
     <div class="emergency-box">
-      <h3>📞 Numéros d'urgence (France)</h3>
+      <h3>Numéros d'urgence</h3>
       <div class="emergency-grid">
         <div class="emergency-item">
           <div class="emergency-number">15</div>
@@ -345,29 +345,25 @@
 </section>
 
 <!-- CTA -->
-<section class="cta-section" style="background: linear-gradient(135deg, #1a3a6c 0%, #2454a0 100%);">
+<section class="cta-section">
   <div class="container">
-    <h2>Besoin d'aide ?</h2>
-    <p>La plateforme est disponible pour toute situation, sans jugement et sans condition. Commencez par décrire votre situation.</p>
-    <a href="contact.html" class="btn btn-primary">Prendre contact →</a>
+    <h2>Besoin d'aide aujourd'hui ?</h2>
+    <p>Ces services existent déjà et répondent partout en France.</p>
+    <a href="contact.html" class="btn btn-primary">Trouver de l'aide</a>
   </div>
 </section>
 
+<!-- FOOTER -->
 <footer class="footer">
   <div class="container">
-    <div class="footer-grid">
-      <div class="footer-brand">
-        <div class="nav-logo" style="color:#fff;"><div class="logo-icon">K</div>KIJ<span style="color:var(--secondary);">.</span></div>
-        <p>Plateforme IA multi-agents pour l'analyse intelligente, l'aide humanitaire et l'insertion professionnelle.</p>
-      </div>
-      <div><h4>Plateforme</h4><ul><li><a href="plateforme.html">Architecture IA</a></li><li><a href="plateforme.html#agents">Agents</a></li><li><a href="plateforme.html#roadmap">Roadmap</a></li></ul></div>
-      <div><h4>Aide</h4><ul><li><a href="humanitaire.html">Module humanitaire</a></li><li><a href="humanitaire.html#urgence">Urgences</a></li><li><a href="humanitaire.html#ressources">Ressources</a></li></ul></div>
-      <div><h4>Projet</h4><ul><li><a href="apropos.html">À propos</a></li><li><a href="contact.html">Contact</a></li></ul></div>
-    </div>
-    <div class="footer-bottom">
-      <span>© 2026 KIJ Platform</span>
-      <span>Construit sans API externe · <a href="apropos.html#ethique">Éthique &amp; RGPD</a></span>
-    </div>
+    <nav aria-label="Bas de page">
+      <a href="index.html">Accueil</a>
+      <a href="contact.html">Trouver de l'aide</a>
+      <a href="humanitaire.html">Aide humanitaire</a>
+      <a href="plateforme.html">Le projet</a>
+      <a href="apropos.html">À propos</a>
+    </nav>
+    <p>© 2026 KIJ. <a href="apropos.html#ethique">Éthique et vie privée</a></p>
   </div>
 </footer>
 
