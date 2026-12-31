@@ -1,8 +1,13 @@
 import "dotenv/config";
+import { readFileSync } from "fs";
+import { fileURLToPath } from "url";
+import { dirname, join } from "path";
 import express from "express";
 import cors from "cors";
 import rateLimit from "express-rate-limit";
 import Anthropic from "@anthropic-ai/sdk";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
 
 const PORT = process.env.PORT || 3000;
 const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || "")
@@ -17,11 +22,10 @@ if (!process.env.ANTHROPIC_API_KEY) {
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
-const SYSTEM_PROMPT =
-  "Tu es l'assistant IA du site KIJ, une plateforme IA multi-agents pour l'analyse " +
-  "intelligente de documents et l'aide humanitaire. Réponds en français, de façon " +
-  "claire, concise et bienveillante. Si une question dépasse tes compétences ou " +
-  "nécessite une vérification humaine, dis-le clairement.";
+const SYSTEM_PROMPT = readFileSync(
+  join(__dirname, "../prompts/plateforme_aide_humanitaire_professionnelle.md"),
+  "utf-8"
+);
 
 const MAX_MESSAGES = 20;
 const MAX_MESSAGE_LENGTH = 4000;
@@ -73,7 +77,7 @@ app.post("/chat", chatLimiter, async (req, res) => {
   try {
     const response = await anthropic.messages.create({
       model: "claude-haiku-4-5-20251001",
-      max_tokens: 1024,
+      max_tokens: 4096,
       system: SYSTEM_PROMPT,
       messages,
     });
