@@ -1,5 +1,6 @@
 // Garde-fous déterministes : aucune IA ne décide de ce qui est vérifié ici.
 
+import { anonymize, contientSecret } from "../src/lib/anonymize.js";
 import { ACCES_AUTONOMES, ACCES_CONNUS, EFFORTS, MODELES, PLAFONDS } from "./config.js";
 
 export class ErreurRegle extends Error {
@@ -10,46 +11,15 @@ export class ErreurRegle extends Error {
   }
 }
 
-// --- Secrets ---------------------------------------------------------------
-
-const MOTIFS_SECRETS = [
-  /sk-ant-[A-Za-z0-9_-]{10,}/,
-  /\bsk-[A-Za-z0-9]{20,}/,
-  /\bAKIA[0-9A-Z]{16}\b/,
-  /\bgh[pousr]_[A-Za-z0-9]{30,}/,
-  /\bxox[abprs]-[A-Za-z0-9-]{10,}/,
-  /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
-  /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/,
-  /\b(?:mot de passe|password|passwd|pwd|secret|token)\s*[:=]\s*\S{4,}/i,
-];
-
-export function contientSecret(texte) {
-  if (typeof texte !== "string") return false;
-  return MOTIFS_SECRETS.some((motif) => motif.test(texte));
-}
-
-// --- Anonymisation (RGPD) --------------------------------------------------
+// --- Secrets et anonymisation (RGPD) --------------------------------------
+// Un seul module pour tout le serveur : src/lib/anonymize.js.
 // Appliquée à toute entrée avant qu'elle ne parte vers une IA externe.
 
-const MOTIFS_PERSONNELS = [
-  ["SECRET", new RegExp(MOTIFS_SECRETS.map((m) => m.source).join("|"), "gi")],
-  ["EMAIL", /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g],
-  ["IBAN", /\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){3,7}(?:\s?[A-Z0-9]{1,3})?\b/g],
-  ["NIR", /\b[12]\s?\d{2}\s?(?:0[1-9]|1[0-2])\s?(?:\d{2}|2[AB])\s?\d{3}\s?\d{3}(?:\s?\d{2})?\b/g],
-  ["CARTE", /\b(?:\d{4}[\s-]?){3}\d{1,4}\b/g],
-  ["TELEPHONE", /(?:\+33\s?|\b0)[1-9](?:[\s.-]?\d{2}){4}\b/g],
-];
+export { contientSecret };
 
 export function anonymiser(texte) {
-  const remplacements = {};
-  let resultat = String(texte ?? "");
-  for (const [etiquette, motif] of MOTIFS_PERSONNELS) {
-    resultat = resultat.replace(motif, () => {
-      remplacements[etiquette] = (remplacements[etiquette] ?? 0) + 1;
-      return `[${etiquette}]`;
-    });
-  }
-  return { texte: resultat, remplacements };
+  const { texte: resultat, compteurs } = anonymize(texte);
+  return { texte: resultat, remplacements: compteurs };
 }
 
 // --- Identifiants et noms --------------------------------------------------

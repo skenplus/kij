@@ -62,5 +62,5 @@ test("l'entrée est anonymisée avant l'appel", async () => {
   const registre = chargerRegistre(registreTemporaire());
   const ctx = contexte([texte("ok")]);
   await executerAgent(registre, "AG-2026-001.1", "Mission pour marie@example.org", ctx);
-  assert.equal(ctx.client.appels[0].messages[0].content, "Mission pour [EMAIL]");
+  assert.equal(ctx.client.appels[0].messages[0].content, "Mission pour [EMAIL_1]");
 });

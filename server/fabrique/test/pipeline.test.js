@@ -50,7 +50,7 @@ test("chemin nominal : équipe créée, testée par un autre modèle et inscrite
 
   // Anonymisation avant tout envoi.
   assert.ok(!JSON.stringify(client.appels).includes("jean.dupont"));
-  assert.match(client.appels[0].messages[0].content, /\[EMAIL\]/);
+  assert.match(client.appels[0].messages[0].content, /\[EMAIL_1\]/);
 
   // Sorties structurées, repli côté serveur sauf pour Haiku, juge sur un autre modèle.
   assert.equal(client.appels[0].output_config.format.type, "json_schema");

@@ -24,7 +24,27 @@ Le serveur écoute par défaut sur `http://localhost:3000`.
 
 - `GET /health` → `{ "status": "ok" }`
 - `POST /chat` avec `{ "messages": [{ "role": "user", "content": "..." }] }`
-  → `{ "reply": "..." }`
+  → `{ "reply": "..." }`. Prompt système : `prompts/plateforme_aide_humanitaire_professionnelle.md`
+  (mis en cache), modèle `claude-haiku-5-5` par défaut (`KIJ_MODEL_CHAT`), effort `low`.
+- `POST /analyze` avec `{ "texte": "..." }` (10 000 caractères max)
+  → `{ "confiance": "élevé|moyen|faible", "sections": [{ "id", "titre", "contenu" }] }`
+  (les 12 sections du format standard). Agent Linguistique : corrige orthographe,
+  grammaire, ponctuation, style et clarté.
+
+### Protection des données (RGPD)
+
+Avant l'appel à Claude, `/analyze` remplace emails, téléphones, IBAN, n° de sécurité
+sociale et numéros de carte par des jetons (`[EMAIL_1]`…). Les vraies valeurs sont
+remises dans la réponse, côté serveur. Le texte n'est jamais écrit dans les logs.
+Ce masquage repose sur des motifs : il ne détecte pas les noms ni les adresses postales.
+
+### Tests
+
+```bash
+npm test   # sans clé API : Claude est simulé (serveur + fabrique)
+```
+
+Une seule anonymisation pour tout le serveur : `src/lib/anonymize.js` (la fabrique l'utilise aussi).
 
 ## Variables d'environnement
 
@@ -33,6 +53,8 @@ Le serveur écoute par défaut sur `http://localhost:3000`.
 | `ANTHROPIC_API_KEY` | Clé API Claude (console.anthropic.com). **Jamais commitée.** |
 | `ALLOWED_ORIGINS` | Domaines autorisés à appeler l'API, séparés par des virgules (CORS). |
 | `PORT` | Port d'écoute (Render le fournit automatiquement). |
+| `KIJ_MODEL_CHAT` | Optionnel. Modèle de `/chat` (défaut `claude-haiku-5-5`). |
+| `KIJ_MODEL_ANALYSE` | Optionnel. Modèle de `/analyze` (défaut `claude-opus-5-5`, ou `claude-haiku-5-5` pour réduire le coût). |
 
 ## Déploiement sur Render
 
@@ -110,7 +132,7 @@ Autre voie possible : les Claude Managed Agents, où Anthropic héberge la boucl
 
 - La clé API ne quitte jamais le serveur : le navigateur ne parle qu'à ce backend.
 - CORS restreint aux origines listées dans `ALLOWED_ORIGINS`.
-- Rate limiting : 20 requêtes / minute / IP sur `/chat`.
+- Rate limiting : 20 requêtes / minute / IP sur `/chat` et sur `/analyze`.
 - Validation stricte des messages entrants (type, longueur, nombre).
 - Les erreurs détaillées sont loguées côté serveur uniquement ; le client ne reçoit
   qu'un message générique.

@@ -9,7 +9,7 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "fabrique": "node fabrique/cli.js",
-    "test": "node --test fabrique/test/*.test.js"
+    "test": "node --test test/*.test.js fabrique/test/*.test.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.105.0",

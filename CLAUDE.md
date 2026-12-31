@@ -140,9 +140,10 @@ This module extends the base schema with:
 
 ## Autonomous Agent Factory
 
-- **Purpose**: `server/fabrique/` creates agents and sub-agents from a mission with no human in the loop (mode "Mission autonome approuvée", scope in `agents/MISSION.md`). Run `cd server && npm run fabrique -- mission "<texte>"`; tests: `npm test` (mock client, no API call).
+- **Purpose**: `server/fabrique/` creates agents and sub-agents from a mission with no human in the loop (mode "Mission autonome approuvée", scope in `agents/MISSION.md`). Run `cd server && npm run fabrique -- mission "<texte>"`; tests: `npm test` (mock client, no API call; runs `server/test` and `server/fabrique/test`).
 - **Single source**: `agents/agents.json`. `registre.csv`, `fiches/*.md` and `exports/claude-code/*.md` are generated from it by `npm run fabrique -- verifier` — never edit them by hand. `journal.jsonl` and `missions/*.md` are appended by runs.
 - **The factory is itself made of registered agents**: AG-2026-001 fabrique-agents (.1 analyste-mission, .2 redacteur-fiches) and AG-2026-002 qa-agents (.1 revue-securite-prompts). Their system prompts live in agents.json; JSON schemas and guardrails live in code (`pipeline.js`, `regles.js`).
+- **Anonymization**: one module for the whole server, `server/src/lib/anonymize.js` (reversible tokens `[EMAIL_1]`…, secrets included); `fabrique/regles.js` re-exports it.
 - **Hard rules (code, not prompts)**: IDs `AG-AAAA-NNN` / `.n`; ≤3 agents per mission, ≤2 sub-agents per agent, ≤3 models, depth ≤2 (a sub-agent never gets the `deleguer` tool); input anonymized before any API call; no secret in any entry; QA judge runs on a different model than the tested agent (`modeleJuge`); 2 failed tests → Suspendu.
 - **Statuses**: auto-created agents reach at most **Testé (N3)**. Agents needing access beyond `entrees_fournies` / `deleguer_sous_agents` stay **Proposé (N1)** until the user agrees. Only a human sets **En service**, with N4 proof.
 - **Safety stops**: `FABRIQUE_ACTIVE=0` (kill switch, re-read before each call), `FABRIQUE_MAX_APPELS`, `FABRIQUE_PLAFOND_USD`; sensitive data or a mission against KIJ rules stops after analysis.
