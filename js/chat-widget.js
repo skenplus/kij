@@ -15,7 +15,8 @@
     #kij-chat-toggle {
       position: fixed;
       bottom: 24px;
-      right: 24px;
+      left: 50%;
+      transform: translateX(-50%);
       z-index: 9999;
       width: 56px;
       height: 56px;
@@ -31,12 +32,13 @@
       justify-content: center;
       transition: background 0.2s, transform 0.15s;
     }
-    #kij-chat-toggle:hover { background: #1e40af; transform: scale(1.07); }
+    #kij-chat-toggle:hover { background: #1e40af; transform: translateX(-50%) scale(1.07); }
 
     #kij-chat-panel {
       position: fixed;
       bottom: 90px;
-      right: 16px;
+      left: 50%;
+      transform: translateX(-50%);
       z-index: 9998;
       width: min(380px, calc(100vw - 32px));
       height: min(520px, calc(100vh - 120px));
