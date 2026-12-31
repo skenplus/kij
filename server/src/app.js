@@ -3,7 +3,10 @@ import express from "express";
 import cors from "cors";
 import rateLimit from "express-rate-limit";
 import { createAsk, RefusError, ReponseInvalideError } from "./lib/claude.js";
+import { AgentIndisponibleError, chargerAgentsNoyau } from "./lib/agents.js";
+import { extraireTexte, FichierRefuseError, recevoirFichier, TAILLE_MAX } from "./lib/extract.js";
 import { corrigerTexte } from "./agents/linguistique.js";
+import { analyserDocument, signalerImage } from "./agents/orchestrateur.js";
 
 // Le chat s'appuie sur le prompt de la plateforme d'aide humanitaire et professionnelle.
 const SYSTEM_PROMPT = readFileSync(
@@ -17,6 +20,7 @@ export const MODELE_CHAT = "claude-haiku-5-5";
 const MAX_MESSAGES = 20;
 const MAX_MESSAGE_LENGTH = 4000;
 export const MAX_TEXTE = 10000;
+export const ANALYSES_PAR_JOUR = 50;
 
 function isValidConversation(messages) {
   if (!Array.isArray(messages) || messages.length === 0 || messages.length > MAX_MESSAGES) {
@@ -32,18 +36,56 @@ function isValidConversation(messages) {
   );
 }
 
-function limiteur(cleMessage, message) {
+function limiteur(cleMessage, message, max = 20) {
   return rateLimit({
     windowMs: 60 * 1000,
-    max: 20,
+    max,
     standardHeaders: true,
     legacyHeaders: false,
     message: { [cleMessage]: message },
   });
 }
 
-export function createApp({ anthropic, allowedOrigins = [], modelAnalyse, modelChat = MODELE_CHAT }) {
-  const ask = createAsk(anthropic, modelAnalyse ? { model: modelAnalyse } : {});
+// Plafond global d'analyses par jour (UTC) : borne le coût de /analyze, qui appelle plusieurs agents.
+function quotaJournalier(max) {
+  let jour = "";
+  let compte = 0;
+  return function consommer() {
+    const aujourdhui = new Date().toISOString().slice(0, 10);
+    if (aujourdhui !== jour) {
+      jour = aujourdhui;
+      compte = 0;
+    }
+    if (compte >= max) return false;
+    compte += 1;
+    return true;
+  };
+}
+
+// /analyze accepte du JSON { texte, mode } ou un formulaire multipart avec un champ « fichier ».
+function lireCorps(req, res, next) {
+  if (!req.is("multipart/form-data")) return express.json({ limit: "64kb" })(req, res, next);
+  recevoirFichier(req, res, (erreur) => {
+    if (!erreur) return next();
+    if (erreur.code === "LIMIT_FILE_SIZE") {
+      return res.status(413).json({ erreur: `Fichier trop volumineux (${TAILLE_MAX / 1024 / 1024} Mo au plus).` });
+    }
+    return res.status(400).json({ erreur: "Envoi de fichier invalide : un seul fichier, dans le champ « fichier »." });
+  });
+}
+
+export function createApp({
+  anthropic,
+  allowedOrigins = [],
+  modelAnalyse,
+  modelDetection,
+  modelChat = MODELE_CHAT,
+  analysesParJour = ANALYSES_PAR_JOUR,
+  registre,
+}) {
+  const ask = createAsk(anthropic);
+  const agents = chargerAgentsNoyau({ chemin: registre, modelAnalyse, modelDetection });
+  const consommer = quotaJournalier(Number.isFinite(analysesParJour) && analysesParJour >= 0 ? analysesParJour : ANALYSES_PAR_JOUR);
 
   const app = express();
   app.disable("x-powered-by");
@@ -101,21 +143,45 @@ export function createApp({ anthropic, allowedOrigins = [], modelAnalyse, modelC
 
   app.post(
     "/analyze",
-    limiteur("erreur", "Trop de requêtes. Merci de réessayer dans une minute."),
-    express.json({ limit: "64kb" }),
+    limiteur("erreur", "Trop de requêtes. Merci de réessayer dans une minute.", 5),
+    lireCorps,
     async (req, res) => {
-      const { texte } = req.body ?? {};
+      const mode = req.body?.mode === "correction" ? "correction" : "complet";
+      let entree;
 
-      if (typeof texte !== "string" || !texte.trim() || texte.length > MAX_TEXTE) {
-        return res.status(400).json({
-          erreur: `Requête invalide : fournissez { "texte": "..." } non vide, ${MAX_TEXTE} caractères maximum.`,
-        });
+      try {
+        if (req.file) {
+          entree = await extraireTexte(req.file);
+        } else {
+          const { texte } = req.body ?? {};
+          if (typeof texte !== "string" || !texte.trim() || texte.length > MAX_TEXTE) {
+            return res.status(400).json({
+              erreur: `Requête invalide : fournissez { "texte": "..." } non vide (${MAX_TEXTE} caractères maximum) ou un fichier.`,
+            });
+          }
+          entree = { genre: "texte saisi", texte, tronque: false };
+        }
+      } catch (error) {
+        if (error instanceof FichierRefuseError) return res.status(error.status).json({ erreur: error.message });
+        console.error("Erreur d'extraction:", error?.name);
+        return res.status(422).json({ erreur: "Fichier illisible." });
+      }
+
+      if (entree.genre === "image") return res.json(signalerImage(entree));
+
+      if (!consommer()) {
+        return res.status(429).json({ erreur: "Le nombre d'analyses prévu pour aujourd'hui est atteint. Réessayez demain." });
       }
 
       try {
-        res.json(await corrigerTexte(texte, { ask }));
+        const reponse =
+          mode === "correction"
+            ? await corrigerTexte(entree.texte, { ask, agent: agents.linguistique })
+            : await analyserDocument(entree, { ask, agents });
+        res.json(reponse);
       } catch (error) {
         // Ne jamais journaliser le texte : il peut contenir des données personnelles.
+        if (error instanceof AgentIndisponibleError) return res.status(503).json({ erreur: error.message });
         if (error instanceof RefusError || error instanceof ReponseInvalideError) {
           return res.status(422).json({ erreur: error.message, confiance: "faible" });
         }

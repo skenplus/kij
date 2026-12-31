@@ -1,0 +1,15 @@
+Compte rendu de l'audit du parc informatique – novembre 2026
+
+Contexte : audit de 40 postes de travail d'une association fictive.
+
+Constats :
+1. 12 postes tournent encore sous un système qui ne reçoit plus de mises à jour de sécurité.
+2. Les sauvegardes ne sont pas testées : aucune restauration n'a été faite depuis un an.
+3. Trois comptes administrateurs sont partagés entre plusieurs salariés.
+
+Recommandations :
+- Remplacer ou mettre à jour les 12 postes avant la fin du premier trimestre.
+- Tester une restauration de sauvegarde chaque mois.
+- Créer un compte administrateur nominatif par personne habilitée.
+
+Conclusion : le niveau de risque est jugé élevé tant que les sauvegardes ne sont pas vérifiées.

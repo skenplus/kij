@@ -586,7 +586,7 @@ textarea { resize: vertical; min-height: 120px; }
   .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; }
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1023px) {
   .nav-links { display: none; }
   .hamburger { display: flex; }
 }
@@ -610,3 +610,39 @@ textarea { resize: vertical; min-height: 120px; }
   h1 { font-size: 1.8rem; }
   h2 { font-size: 1.4rem; }
 }
+
+/* ===== Page Analyse ===== */
+.ana-grille { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 32px; align-items: start; }
+.ana-form { display: flex; flex-direction: column; gap: 10px; }
+.ana-form:hover { transform: none; }
+.ana-form h2, .ana-entete h2 { font-size: 1.35rem; margin-bottom: 6px; }
+.ana-label { font-weight: 600; color: var(--dark); font-size: .95rem; }
+.ana-form textarea {
+  width: 100%; min-height: 200px; resize: vertical; padding: 12px 14px; font: inherit; font-size: .95rem;
+  border: 1.5px solid var(--border); border-radius: var(--radius-sm); color: var(--dark); background: var(--white);
+}
+.ana-form textarea:focus, .ana-form input[type="file"]:focus-visible { outline: 3px solid rgba(36,84,160,.35); outline-offset: 2px; border-color: var(--primary-light); }
+.ana-compteur, .ana-aide { font-size: .82rem; color: var(--text-muted); }
+.ana-ou { display: flex; align-items: center; gap: 12px; color: var(--text-muted); font-size: .85rem; margin: 6px 0; }
+.ana-ou::before, .ana-ou::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+.ana-modes { border: 0; padding: 0; margin: 8px 0 6px; display: flex; flex-direction: column; gap: 6px; }
+.ana-modes label { display: flex; align-items: center; gap: 8px; font-size: .95rem; cursor: pointer; }
+.ana-modes small { color: var(--text-muted); }
+.ana-form .btn { align-self: flex-start; border: 0; cursor: pointer; }
+.ana-form .btn:disabled { opacity: .6; cursor: wait; transform: none; box-shadow: none; }
+.ana-statut { min-height: 1.4em; font-size: .9rem; color: var(--primary); }
+.ana-statut--erreur { color: #b42318; font-weight: 600; }
+.ana-entete { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.ana-confiance { padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: .9rem; background: var(--light); color: var(--dark); }
+.ana-confiance--eleve { background: #dcf5e8; color: #0b6b40; }
+.ana-confiance--moyen { background: #fff1d6; color: #8a5300; }
+.ana-confiance--faible { background: #fde3e1; color: #9b1c13; }
+.ana-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 18px; }
+.ana-actions .btn { border: 0; cursor: pointer; }
+.ana-sections { list-style: none; counter-reset: sec; display: flex; flex-direction: column; gap: 12px; padding: 0; }
+.ana-section { counter-increment: sec; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
+.ana-section h3 { font-size: 1rem; color: var(--primary); margin-bottom: 8px; }
+.ana-section h3::before { content: counter(sec) ". "; color: var(--secondary); }
+.ana-contenu { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .94rem; line-height: 1.6; color: var(--text); }
+@media (max-width: 960px) { .ana-grille { grid-template-columns: minmax(0, 1fr); } }
+.ana-form input[type="file"] { max-width: 100%; }

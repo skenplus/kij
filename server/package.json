@@ -5,17 +5,24 @@
   "type": "module",
   "description": "Backend du widget de chat IA du site KIJ et fabrique autonome d’agents, propulsés par l’API Claude (Anthropic).",
   "main": "server.js",
+  "engines": {
+    "node": ">=22.3.0"
+  },
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
     "fabrique": "node fabrique/cli.js",
-    "test": "node --test test/*.test.js fabrique/test/*.test.js"
+    "test": "node --test test/*.test.js fabrique/test/*.test.js",
+    "essai:documents": "node scripts/essai-documents.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.105.0",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
-    "express-rate-limit": "^8.5.2"
+    "express-rate-limit": "^8.5.2",
+    "mammoth": "^1.13.1",
+    "multer": "^2.5.0",
+    "pdf-parse": "^2.4.5"
   }
 }

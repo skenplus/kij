@@ -15,7 +15,7 @@
 | Coût estimé / plafond | 1 appel par test / compris dans le plafond de mission |
 | Statut / preuve | Configuré — N2 — 2026-12-20 — maquette : pipeline exécuté par les tests server/fabrique/test avec un client simulé, aucun appel réel |
 | Créé par / le | humain (session Claude Code) / 2026-12-20 (version 1) |
-| Sous-agents | AG-2026-002.1 revue-securite-prompts |
+| Sous-agents | AG-2026-002.1 revue-securite-prompts, AG-2026-002.2 qualite-analyses |
 
 ## Entrées
 - fiche de l'agent testé

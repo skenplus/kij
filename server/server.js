@@ -19,7 +19,9 @@ const app = createApp({
   anthropic,
   allowedOrigins: ALLOWED_ORIGINS,
   modelAnalyse: process.env.KIJ_MODEL_ANALYSE || undefined,
+  modelDetection: process.env.KIJ_MODEL_DETECTION || undefined,
   modelChat: process.env.KIJ_MODEL_CHAT || undefined,
+  analysesParJour: process.env.KIJ_ANALYSES_PAR_JOUR ? Number(process.env.KIJ_ANALYSES_PAR_JOUR) : undefined,
 });
 
 app.listen(PORT, () => {

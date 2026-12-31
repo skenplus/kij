@@ -6,7 +6,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ICI = path.dirname(fileURLToPath(import.meta.url));
-export const GRAINE = path.resolve(ICI, "../../../agents/agents.json");
+// État de départ figé (les 5 agents de la fabrique) : les tests ne dépendent pas
+// de la croissance du registre réel, qui est vérifié à part (regles.test.js).
+export const GRAINE = path.resolve(ICI, "graine.json");
+export const REGISTRE_REEL = path.resolve(ICI, "../../../agents/agents.json");
 
 const temporaires = [];
 process.on("exit", () => temporaires.forEach((d) => fs.rmSync(d, { recursive: true, force: true })));

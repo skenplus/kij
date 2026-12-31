@@ -49,7 +49,7 @@ test("/analyze renvoie les 12 sections et remet l'email d'origine", async () => 
   const app = createApp({ anthropic: claude });
   const texte = "Bonjour je vous ecris pour ma candidature. Contact : marie.durand@exemple.fr";
 
-  const { status, body } = await appeler(app, "/analyze", { texte });
+  const { status, body } = await appeler(app, "/analyze", { texte, mode: "correction" });
 
   assert.equal(status, 200);
   assert.ok(isReponseValide(body), JSON.stringify(body));
@@ -67,7 +67,7 @@ test("aucune donnée personnelle n'est envoyée à Claude", async () => {
     "Je suis joignable au 06 12 34 56 78 ou à marie.durand@exemple.fr. " +
     "IBAN FR76 3000 6000 0112 3456 7890 189, sécu 1 85 05 78 006 084 36.";
 
-  await appeler(app, "/analyze", { texte });
+  await appeler(app, "/analyze", { texte, mode: "correction" });
 
   const envoye = JSON.stringify(claude.appels[0].messages);
   for (const secret of ["06 12 34 56 78", "marie.durand@exemple.fr", "FR76", "006 084 36"]) {
@@ -78,17 +78,22 @@ test("aucune donnée personnelle n'est envoyée à Claude", async () => {
 
 test("la requête demande une sortie JSON structurée avec repli", async () => {
   const claude = fauxClaude(reponseJson(CORRECTION));
-  await appeler(createApp({ anthropic: claude }), "/analyze", { texte: "Un texte." });
+  await appeler(createApp({ anthropic: claude }), "/analyze", { texte: "Un texte.", mode: "correction" });
 
   const params = claude.appels[0];
   assert.equal(params.model, "claude-opus-5-5");
   assert.equal(params.output_config.format.type, "json_schema");
-  assert.deepEqual(params.fallbacks, [{ model: "claude-opus-4-8" }]);
+  assert.equal(params.fallbacks, "default");
+  assert.deepEqual(params.betas, ["server-side-fallback-2026-07-01"]);
+  assert.match(params.system, /AG-2026-003\.2/, "le prompt vient du registre");
 });
 
 test("un autre modèle peut être choisi (sans repli s'il n'en a pas)", async () => {
   const claude = fauxClaude(reponseJson(CORRECTION));
-  await appeler(createApp({ anthropic: claude, modelAnalyse: "claude-haiku-5-5" }), "/analyze", { texte: "Un texte." });
+  await appeler(createApp({ anthropic: claude, modelAnalyse: "claude-haiku-5-5" }), "/analyze", {
+    texte: "Un texte.",
+    mode: "correction",
+  });
 
   assert.equal(claude.appels[0].model, "claude-haiku-5-5");
   assert.equal(claude.appels[0].fallbacks, undefined);

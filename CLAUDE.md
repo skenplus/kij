@@ -149,6 +149,8 @@ This module extends the base schema with:
 - **Safety stops**: `FABRIQUE_ACTIVE=0` (kill switch, re-read before each call), `FABRIQUE_MAX_APPELS`, `FABRIQUE_PLAFOND_USD`; sensitive data or a mission against KIJ rules stops after analysis.
 - **Models**: catalogue in `server/fabrique/config.js` (Opus 5.5, Sonnet 5.5, Haiku 5.5) with prices to re-verify; server-side refusal fallback on Opus and Sonnet only.
 
+- **Phase 1 core in production code**: `server/src/` (`/analyze`: detection AG-2026-003.1, linguistics AG-2026-003.2, report AG-2026-004, quality AG-2026-002.2, orchestration AG-2026-003 in code). The server reads these agents' prompts, models and statuses from `agents/agents.json`; schemas stay in `server/src/agents/`. Change a prompt in the registry, then run `npm run fabrique -- verifier`.
+
 Additional Supabase tables (to come): `agents_registre`, `agents_missions`, `agents_tests`, `agents_journal`.
 
 ## Investment Ecosystem Module

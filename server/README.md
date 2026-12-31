@@ -26,10 +26,23 @@ Le serveur écoute par défaut sur `http://localhost:3000`.
 - `POST /chat` avec `{ "messages": [{ "role": "user", "content": "..." }] }`
   → `{ "reply": "..." }`. Prompt système : `prompts/plateforme_aide_humanitaire_professionnelle.md`
   (mis en cache), modèle `claude-haiku-5-5` par défaut (`KIJ_MODEL_CHAT`), effort `low`.
-- `POST /analyze` avec `{ "texte": "..." }` (10 000 caractères max)
+- `POST /analyze` : JSON `{ "texte": "...", "mode": "complet|correction" }` (10 000 caractères max),
+  **ou** formulaire `multipart/form-data` avec un champ `fichier` (et `mode` en option)
   → `{ "confiance": "élevé|moyen|faible", "sections": [{ "id", "titre", "contenu" }] }`
-  (les 12 sections du format standard). Agent Linguistique : corrige orthographe,
-  grammaire, ponctuation, style et clarté.
+  (les 12 sections du format standard).
+  - Fichiers acceptés : PDF, DOCX, TXT, MD, CSV, code source ; 5 Mo au plus, 20 000 caractères
+    analysés au plus. Les images sont seulement signalées (aucune IA appelée).
+  - Mode `complet` (par défaut) : détection du contenu (AG-2026-003.1, Haiku 5.5) et
+    correction (AG-2026-003.2, Opus 5.5) en parallèle, puis rapport (AG-2026-004, Opus 5.5)
+    et contrôle qualité (AG-2026-002.2, Sonnet 5.5, toujours un autre modèle que le rapport).
+    Une seule relance du rapport si la qualité est « faible ». La confiance finale est celle
+    du contrôle qualité.
+  - Mode `correction` : l'agent Linguistique seul.
+  - Les prompts des agents viennent du registre `agents/agents.json` (source unique tenue par
+    la fabrique) ; un agent dont le statut n'est pas Configuré, Testé ou En service ne tourne
+    pas (réponse 503). Les schémas JSON restent dans `src/agents/`.
+  - Garde-fous de coût : 5 requêtes / minute / IP et `KIJ_ANALYSES_PAR_JOUR` analyses par jour
+    pour tout le serveur (50 par défaut, 0 pour couper l'analyse).
 
 ### Protection des données (RGPD)
 
@@ -42,6 +55,7 @@ Ce masquage repose sur des motifs : il ne détecte pas les noms ni les adresses 
 
 ```bash
 npm test   # sans clé API : Claude est simulé (serveur + fabrique)
+npm run essai:documents -- https://kij-chat-server.onrender.com   # essai réel, appels facturés
 ```
 
 Une seule anonymisation pour tout le serveur : `src/lib/anonymize.js` (la fabrique l'utilise aussi).
@@ -54,7 +68,9 @@ Une seule anonymisation pour tout le serveur : `src/lib/anonymize.js` (la fabriq
 | `ALLOWED_ORIGINS` | Domaines autorisés à appeler l'API, séparés par des virgules (CORS). |
 | `PORT` | Port d'écoute (Render le fournit automatiquement). |
 | `KIJ_MODEL_CHAT` | Optionnel. Modèle de `/chat` (défaut `claude-haiku-5-5`). |
-| `KIJ_MODEL_ANALYSE` | Optionnel. Modèle de `/analyze` (défaut `claude-opus-5-5`, ou `claude-haiku-5-5` pour réduire le coût). |
+| `KIJ_MODEL_ANALYSE` | Optionnel. Modèle de la correction et du rapport de `/analyze` (défaut : celui du registre, `claude-opus-5-5`). |
+| `KIJ_MODEL_DETECTION` | Optionnel. Modèle de la détection du contenu (défaut : `claude-haiku-5-5`). |
+| `KIJ_ANALYSES_PAR_JOUR` | Optionnel. Analyses par jour pour tout le serveur (défaut 50, 0 pour couper). |
 
 ## Déploiement sur Render
 

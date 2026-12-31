@@ -1,0 +1,14 @@
+FACTURE N° 2026-118
+Date : 3 décembre 2026
+
+Vendeur : Atelier Nord (société fictive)
+Client : Bureau Sud (société fictive)
+
+Désignation                      Qté   Prix unitaire HT   Total HT
+Maintenance poste de travail      3 h        60,00 €        180,00 €
+
+Total HT : 180,00 €
+TVA 20 % : 36,00 €
+Total TTC : 216,00 €
+
+Échéance : paiement à 30 jours, soit le 2 janvier 2027.

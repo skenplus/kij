@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
 import { ErreurRegle, anonymiser, contientSecret, idValide, modeleJuge, validerFiche, validerPlan, validerRegistre } from "../regles.js";
-import { GRAINE, fiche, noeud } from "./aides.js";
+import { GRAINE, REGISTRE_REEL, fiche, noeud } from "./aides.js";
 
 const graine = () => JSON.parse(fs.readFileSync(GRAINE, "utf8"));
 
@@ -84,4 +84,10 @@ test("validerRegistre accepte la graine et refuse les incohérences", () => {
   const troisNiveaux = graine();
   troisNiveaux.agents.push({ ...troisNiveaux.agents[1], id: "AG-2026-001.1.1", parent: "AG-2026-001.1", sous_agents: [] });
   assert.throws(() => validerRegistre(troisNiveaux), (e) => e.details.some((d) => d.includes("Identifiant invalide") || d.includes("deux niveaux")));
+});
+
+test("le registre réel agents/agents.json est valide et chaque fiche passe les garde-fous", () => {
+  const registre = JSON.parse(fs.readFileSync(REGISTRE_REEL, "utf8"));
+  assert.ok(validerRegistre(registre));
+  for (const agent of registre.agents) validerFiche(agent, agent.id);
 });
