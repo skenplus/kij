@@ -7,6 +7,15 @@ import { AgentIndisponibleError, chargerAgentsNoyau } from "./lib/agents.js";
 import { extraireTexte, FichierRefuseError, recevoirFichier, TAILLE_MAX } from "./lib/extract.js";
 import { corrigerTexte } from "./agents/linguistique.js";
 import { analyserDocument, signalerImage } from "./agents/orchestrateur.js";
+import { TYPES_CONTENU } from "./agents/detection.js";
+import { creerStockageMemoire } from "./lib/stockage.js";
+import {
+  CONSERVATION_JOURS,
+  conserverResultat,
+  joursDeConservation,
+  retrouverResultat,
+  supprimerResultat,
+} from "./lib/conservation.js";
 
 // Le chat s'appuie sur le prompt de la plateforme d'aide humanitaire et professionnelle.
 const SYSTEM_PROMPT = readFileSync(
@@ -62,6 +71,19 @@ function quotaJournalier(max) {
   };
 }
 
+// La personne coche « conserver » : booléen en JSON, texte dans un formulaire multipart.
+function demandeConservation(corps) {
+  const v = corps?.conserver;
+  return v === true || v === "true" || v === "on";
+}
+
+// Type détecté, pour le journal : premier mot de la section 3 s'il fait partie de la liste connue.
+function typeDepuisReponse(reponse) {
+  const section = reponse.sections?.find((s) => s.id === "type_contenu");
+  const mot = section?.contenu?.split(/[\s(—,]/)[0];
+  return TYPES_CONTENU.includes(mot) ? mot : null;
+}
+
 // /analyze accepte du JSON { texte, mode } ou un formulaire multipart avec un champ « fichier ».
 function lireCorps(req, res, next) {
   if (!req.is("multipart/form-data")) return express.json({ limit: "64kb" })(req, res, next);
@@ -82,7 +104,10 @@ export function createApp({
   modelChat = MODELE_CHAT,
   analysesParJour = ANALYSES_PAR_JOUR,
   registre,
+  stockage = creerStockageMemoire(),
+  conservationJours = CONSERVATION_JOURS,
 }) {
+  const joursConservation = joursDeConservation(conservationJours);
   const ask = createAsk(anthropic);
   const agents = chargerAgentsNoyau({ chemin: registre, modelAnalyse, modelDetection });
   const consommer = quotaJournalier(Number.isFinite(analysesParJour) && analysesParJour >= 0 ? analysesParJour : ANALYSES_PAR_JOUR);
@@ -147,7 +172,15 @@ export function createApp({
     lireCorps,
     async (req, res) => {
       const mode = req.body?.mode === "correction" ? "correction" : "complet";
+      const debut = Date.now();
       let entree;
+      // Journal d'exécution : ni texte, ni nom de fichier, ni adresse IP.
+      const noter = (statut, extra = {}) =>
+        stockage
+          .journaliser({ evenement: "analyse", mode, genre: entree?.genre ?? null, statut, duree_ms: Date.now() - debut, ...extra })
+          .catch((erreur) => console.error("Journal indisponible:", erreur?.name));
+      // Résultats et erreurs peuvent contenir des données personnelles : aucun cache.
+      res.set("Cache-Control", "no-store");
 
       try {
         if (req.file) {
@@ -162,14 +195,22 @@ export function createApp({
           entree = { genre: "texte saisi", texte, tronque: false };
         }
       } catch (error) {
-        if (error instanceof FichierRefuseError) return res.status(error.status).json({ erreur: error.message });
+        if (error instanceof FichierRefuseError) {
+          noter(error.status);
+          return res.status(error.status).json({ erreur: error.message });
+        }
         console.error("Erreur d'extraction:", error?.name);
+        noter(422);
         return res.status(422).json({ erreur: "Fichier illisible." });
       }
 
-      if (entree.genre === "image") return res.json(signalerImage(entree));
+      if (entree.genre === "image") {
+        noter(200, { confiance: "faible" });
+        return res.json(signalerImage(entree));
+      }
 
       if (!consommer()) {
+        noter(429);
         return res.status(429).json({ erreur: "Le nombre d'analyses prévu pour aujourd'hui est atteint. Réessayez demain." });
       }
 
@@ -178,18 +219,65 @@ export function createApp({
           mode === "correction"
             ? await corrigerTexte(entree.texte, { ask, agent: agents.linguistique })
             : await analyserDocument(entree, { ask, agents });
-        res.json(reponse);
+        const typeContenu = typeDepuisReponse(reponse);
+
+        let conservation;
+        if (demandeConservation(req.body)) {
+          try {
+            conservation = await conserverResultat(stockage, reponse, { mode, typeContenu, jours: joursConservation });
+            stockage.purgerExpirees().catch((erreur) => console.error("Purge impossible:", erreur?.name));
+          } catch (erreur) {
+            console.error("Conservation impossible:", erreur?.name);
+            conservation = { erreur: "Le résultat n'a pas pu être conservé. Copiez-le ou téléchargez-le." };
+          }
+        }
+
+        noter(200, { confiance: reponse.confiance, type_contenu: typeContenu, conserve: Boolean(conservation?.code) });
+        res.json(conservation ? { ...reponse, conservation } : reponse);
       } catch (error) {
         // Ne jamais journaliser le texte : il peut contenir des données personnelles.
-        if (error instanceof AgentIndisponibleError) return res.status(503).json({ erreur: error.message });
+        if (error instanceof AgentIndisponibleError) {
+          noter(503);
+          return res.status(503).json({ erreur: error.message });
+        }
         if (error instanceof RefusError || error instanceof ReponseInvalideError) {
+          noter(422);
           return res.status(422).json({ erreur: error.message, confiance: "faible" });
         }
         console.error("Erreur /analyze:", error?.name, error?.status ?? "");
+        noter(502);
         res.status(502).json({ erreur: "Erreur serveur IA. Merci de réessayer plus tard." });
       }
     }
   );
+
+  // Résultats conservés avec accord : le code remis à la personne suffit pour les lire ou les effacer.
+  const limiteCodes = limiteur("erreur", "Trop de requêtes. Merci de réessayer dans une minute.", 20);
+  const INTROUVABLE = { erreur: "Aucun résultat pour ce code : code inconnu, supprimé ou expiré." };
+
+  app.get("/analyses/:code", limiteCodes, async (req, res) => {
+    res.set("Cache-Control", "no-store");
+    try {
+      const resultat = await retrouverResultat(stockage, req.params.code);
+      if (!resultat) return res.status(404).json(INTROUVABLE);
+      res.json(resultat);
+    } catch (erreur) {
+      console.error("Lecture impossible:", erreur?.name);
+      res.status(502).json({ erreur: "Stockage indisponible. Réessayez plus tard." });
+    }
+  });
+
+  app.delete("/analyses/:code", limiteCodes, async (req, res) => {
+    try {
+      const supprime = await supprimerResultat(stockage, req.params.code);
+      if (!supprime) return res.status(404).json(INTROUVABLE);
+      stockage.journaliser({ evenement: "suppression", statut: 204 }).catch(() => {});
+      res.status(204).end();
+    } catch (erreur) {
+      console.error("Suppression impossible:", erreur?.name);
+      res.status(502).json({ erreur: "Stockage indisponible. Réessayez plus tard." });
+    }
+  });
 
   return app;
 }

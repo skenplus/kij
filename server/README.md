@@ -51,6 +51,28 @@ sociale et numéros de carte par des jetons (`[EMAIL_1]`…). Les vraies valeurs
 remises dans la réponse, côté serveur. Le texte n'est jamais écrit dans les logs.
 Ce masquage repose sur des motifs : il ne détecte pas les noms ni les adresses postales.
 
+### Résultats conservés et journal (palier 3)
+
+Par défaut, rien n'est conservé. Si la personne coche « Conserver ce résultat »
+(`"conserver": true` en JSON, `conserver=true` ou `on` dans un formulaire) :
+
+- le serveur chiffre le résultat (AES-256-GCM) avec une clé tirée d'un **code de 24 caractères**
+  remis à la personne ; le stockage ne reçoit que l'empreinte SHA-256 de ce code et le contenu
+  chiffré, jamais le code ni le texte en clair ;
+- la réponse ajoute `conservation: { code, expire_le, jours }` ;
+- `GET /analyses/:code` relit le résultat, `DELETE /analyses/:code` l'efface (204) ; 404 si le code
+  est inconnu, supprimé ou expiré ; 20 requêtes / minute / IP ;
+- durée : `KIJ_CONSERVATION_JOURS` (30 par défaut, 90 au plus) ; les résultats expirés sont purgés
+  à chaque nouvelle conservation ;
+- accord daté et versionné (`consentement_le`, `mention_version`).
+
+Chaque analyse ajoute une ligne au **journal** : mode, genre de fichier, type détecté, confiance,
+durée, statut HTTP. Ni texte, ni nom de fichier, ni adresse IP.
+
+Stockage : **Supabase** si `SUPABASE_URL` et `SUPABASE_SERVICE_ROLE_KEY` sont définies (schéma dans
+`supabase/migrations/`), **mémoire** sinon (perdu à chaque redémarrage). Le journal de démarrage
+indique lequel est utilisé.
+
 ### Tests
 
 ```bash
@@ -71,6 +93,9 @@ Une seule anonymisation pour tout le serveur : `src/lib/anonymize.js` (la fabriq
 | `KIJ_MODEL_ANALYSE` | Optionnel. Modèle de la correction et du rapport de `/analyze` (défaut : celui du registre, `claude-opus-5-5`). |
 | `KIJ_MODEL_DETECTION` | Optionnel. Modèle de la détection du contenu (défaut : `claude-haiku-5-5`). |
 | `KIJ_ANALYSES_PAR_JOUR` | Optionnel. Analyses par jour pour tout le serveur (défaut 50, 0 pour couper). |
+| `KIJ_CONSERVATION_JOURS` | Optionnel. Durée de conservation d'un résultat, avec accord (défaut 30, de 1 à 90). |
+| `SUPABASE_URL` | Optionnel. Adresse du projet Supabase (`https://<projet>.supabase.co`). Sans elle : stockage en mémoire. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Optionnel. Clé `service_role` du projet Supabase, côté serveur seulement. **Jamais commitée, jamais dans le site.** |
 
 ## Déploiement sur Render
 

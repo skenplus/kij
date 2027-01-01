@@ -646,3 +646,12 @@ textarea { resize: vertical; min-height: 120px; }
 .ana-contenu { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .94rem; line-height: 1.6; color: var(--text); }
 @media (max-width: 960px) { .ana-grille { grid-template-columns: minmax(0, 1fr); } }
 .ana-form input[type="file"] { max-width: 100%; }
+.ana-accord { display: flex; gap: 10px; align-items: flex-start; font-size: .95rem; cursor: pointer; margin: 4px 0 8px; }
+.ana-accord input { margin-top: 4px; flex: none; width: 18px; height: 18px; }
+.ana-accord small { display: block; color: var(--text-muted); margin-top: 2px; }
+.ana-retrouver { display: flex; flex-direction: column; gap: 8px; margin-top: 20px; }
+.ana-retrouver input[type="text"] { padding: 10px 12px; font: 600 1rem ui-monospace, SFMono-Regular, Menlo, monospace; border: 2px solid var(--border); border-radius: var(--radius-sm); color: var(--dark); background: var(--white); }
+.ana-conservation { margin: 0 0 18px; padding: 14px 16px; border-radius: var(--radius); background: var(--light); border: 1px solid var(--border); }
+.ana-code-remis { display: inline-block; margin: 6px 0; padding: 6px 10px; border-radius: 8px; background: var(--white); border: 1px dashed var(--border); font: 700 1.05rem ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; user-select: all; }
+.ana-conservation .ana-actions { margin: 10px 0 0; }
+.ana-colonne { min-width: 0; }

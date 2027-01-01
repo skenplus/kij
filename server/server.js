@@ -1,6 +1,7 @@
 import "dotenv/config";
 import Anthropic from "@anthropic-ai/sdk";
 import { createApp } from "./src/app.js";
+import { creerStockage } from "./src/lib/stockage.js";
 
 const PORT = process.env.PORT || 3000;
 const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || "")
@@ -15,6 +16,9 @@ if (!process.env.ANTHROPIC_API_KEY) {
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
+// Supabase si SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY sont définies, mémoire sinon.
+const stockage = creerStockage({ env: process.env });
+
 const app = createApp({
   anthropic,
   allowedOrigins: ALLOWED_ORIGINS,
@@ -22,8 +26,10 @@ const app = createApp({
   modelDetection: process.env.KIJ_MODEL_DETECTION || undefined,
   modelChat: process.env.KIJ_MODEL_CHAT || undefined,
   analysesParJour: process.env.KIJ_ANALYSES_PAR_JOUR ? Number(process.env.KIJ_ANALYSES_PAR_JOUR) : undefined,
+  stockage,
+  conservationJours: process.env.KIJ_CONSERVATION_JOURS || undefined,
 });
 
 app.listen(PORT, () => {
-  console.log(`Serveur de chat KIJ démarré sur le port ${PORT}`);
+  console.log(`Serveur de chat KIJ démarré sur le port ${PORT} (stockage : ${stockage.nom})`);
 });

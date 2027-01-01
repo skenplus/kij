@@ -46,12 +46,13 @@
 <div class="inv-warn">
   <div class="container">
     <span><strong>N'envoyez pas de données sensibles</strong> (santé, finances de tiers, mots de passe). Les e-mails, téléphones, IBAN, n° de sécurité sociale, cartes et clés sont masqués avant l'envoi à l'IA ; les noms et les adresses ne le sont pas.</span>
-    <span>Rien n'est conservé : le texte n'est ni enregistré ni journalisé.</span>
+    <span>Rien n'est conservé, sauf si vous cochez « Conserver ce résultat » : il est alors chiffré avec un code que vous seul recevez.</span>
   </div>
 </div>
 
 <section class="section">
   <div class="container ana-grille">
+    <div class="ana-colonne">
     <form id="ana-form" class="ana-form card" novalidate>
       <h2>Votre document</h2>
 
@@ -72,9 +73,27 @@
         <label><input type="radio" name="mode" value="correction" /> Correction seule <small>(plus rapide)</small></label>
       </fieldset>
 
+      <label class="ana-accord">
+        <input type="checkbox" id="ana-conserver" name="conserver" />
+        <span>Conserver ce résultat 30 jours pour le retrouver avec un code.
+          <small>Il est chiffré avec ce code, que nous ne gardons pas : sans lui, personne ne peut le lire, nous compris. Vous pouvez le supprimer à tout moment.</small></span>
+      </label>
+
       <button type="submit" class="btn btn-primary" id="ana-envoyer">Analyser</button>
       <p class="ana-statut" id="ana-statut" role="status" aria-live="polite"></p>
     </form>
+
+    <form id="ana-retrouver" class="ana-retrouver card" novalidate>
+      <h2>Retrouver un résultat</h2>
+      <label for="ana-code" class="ana-label">Votre code (24 caractères)</label>
+      <input id="ana-code" name="code" type="text" autocomplete="off" spellcheck="false" maxlength="24" />
+      <div class="ana-actions">
+        <button type="submit" class="btn btn-dark btn-sm">Afficher</button>
+        <button type="button" class="btn btn-dark btn-sm" id="ana-supprimer-code">Supprimer</button>
+      </div>
+      <p class="ana-statut" id="ana-statut-code" role="status" aria-live="polite"></p>
+    </form>
+    </div>
 
     <div class="ana-resultat" id="ana-resultat" hidden>
       <div class="ana-entete">
@@ -86,6 +105,7 @@
         <button type="button" class="btn btn-dark btn-sm" id="ana-md">Télécharger .md</button>
         <button type="button" class="btn btn-dark btn-sm" id="ana-json">Télécharger .json</button>
       </div>
+      <div class="ana-conservation" id="ana-conservation" role="status" aria-live="polite" hidden></div>
       <ol class="ana-sections" id="ana-sections"></ol>
     </div>
   </div>

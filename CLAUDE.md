@@ -151,6 +151,8 @@ This module extends the base schema with:
 
 - **Phase 1 core in production code**: `server/src/` (`/analyze`: detection AG-2026-003.1, linguistics AG-2026-003.2, report AG-2026-004, quality AG-2026-002.2, orchestration AG-2026-003 in code). The server reads these agents' prompts, models and statuses from `agents/agents.json`; schemas stay in `server/src/agents/`. Change a prompt in the registry, then run `npm run fabrique -- verifier`.
 
+- **Palier 3 storage (ready, not connected)**: `server/src/lib/stockage.js` (Supabase REST when `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` are set, memory otherwise), `coffre.js` (AES-256-GCM, key derived from a 24-char code given to the person; the database only gets the code's SHA-256), `conservation.js` (consent, retention `KIJ_CONSERVATION_JOURS`, deletion). Schema: `supabase/migrations/`. Nothing is stored without the person's checkbox; the journal never holds text, file names or IPs.
+
 Additional Supabase tables (to come): `agents_registre`, `agents_missions`, `agents_tests`, `agents_journal`.
 
 ## Investment Ecosystem Module

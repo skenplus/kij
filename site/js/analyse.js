@@ -21,8 +21,82 @@
   const blocResultat = $('ana-resultat');
   const listeSections = $('ana-sections');
   const badge = $('ana-confiance');
+  const caseConserver = $('ana-conserver');
+  const blocConservation = $('ana-conservation');
+  const formRetrouver = $('ana-retrouver');
+  const champCode = $('ana-code');
+  const statutCode = $('ana-statut-code');
 
   let derniere = null;
+  let dernierCode = null;
+
+  const dateFr = (iso) => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+
+  async function lireJson(res) {
+    return res.json().catch(() => ({}));
+  }
+
+  function element(tag, classe, texte) {
+    const el = document.createElement(tag);
+    if (classe) el.className = classe;
+    if (texte !== undefined) el.textContent = texte;
+    return el;
+  }
+
+  // Code remis après une analyse conservée : à noter, car le serveur ne le garde pas.
+  function afficherConservation(conservation) {
+    if (!blocConservation) return;
+    dernierCode = conservation && conservation.code ? conservation.code : null;
+    if (!conservation) {
+      blocConservation.hidden = true;
+      return;
+    }
+    const enfants = [];
+    if (conservation.erreur) {
+      enfants.push(element('p', 'ana-statut--erreur', conservation.erreur));
+    } else {
+      enfants.push(
+        element('p', null, `Résultat conservé jusqu'au ${dateFr(conservation.expire_le)}. Votre code :`),
+        element('code', 'ana-code-remis', conservation.code),
+        element('p', 'ana-aide', 'Notez-le : nous ne le gardons pas et ne pourrons pas le retrouver. Sans lui, personne ne peut lire ce résultat.')
+      );
+      const actions = element('div', 'ana-actions');
+      const copier = element('button', 'btn btn-dark btn-sm', 'Copier le code');
+      copier.type = 'button';
+      copier.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(conservation.code);
+          afficherStatut('Code copié.');
+        } catch {
+          afficherStatut('Copie impossible : recopiez le code à la main.', true);
+        }
+      });
+      const effacer = element('button', 'btn btn-dark btn-sm', 'Supprimer maintenant');
+      effacer.type = 'button';
+      effacer.addEventListener('click', () => supprimer(conservation.code, afficherStatut));
+      actions.append(copier, effacer);
+      enfants.push(actions);
+    }
+    blocConservation.replaceChildren(...enfants);
+    blocConservation.hidden = false;
+  }
+
+  async function supprimer(code, signaler) {
+    try {
+      const res = await fetch(`${API_BASE_URL}/analyses/${encodeURIComponent(code)}`, { method: 'DELETE' });
+      if (res.status === 204) {
+        signaler('Résultat supprimé du serveur.');
+        if (code === dernierCode && blocConservation) {
+          blocConservation.replaceChildren(element('p', null, 'Résultat supprimé du serveur. Il reste affiché sur cette page jusqu\'à ce que vous la quittiez.'));
+        }
+        return;
+      }
+      const corps = await lireJson(res);
+      signaler(corps.erreur || `Erreur ${res.status}.`, true);
+    } catch {
+      signaler('Impossible de joindre le serveur.', true);
+    }
+  }
 
   zoneTexte.addEventListener('input', () => {
     compteur.textContent = `${zoneTexte.value.length.toLocaleString('fr-FR')} / 10 000 caractères`;
@@ -85,12 +159,13 @@
       const donnees = new FormData();
       donnees.append('fichier', fichier);
       donnees.append('mode', mode);
+      if (caseConserver && caseConserver.checked) donnees.append('conserver', 'true');
       options = { method: 'POST', body: donnees };
     } else {
       options = {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ texte, mode }),
+        body: JSON.stringify({ texte, mode, conserver: Boolean(caseConserver && caseConserver.checked) }),
       };
     }
 
@@ -108,6 +183,7 @@
       const corps = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(corps.erreur || `Erreur ${res.status}.`);
       afficherResultat(corps);
+      afficherConservation(corps.conservation);
       afficherStatut('Analyse terminée. À relire par un humain avant toute décision.');
     } catch (erreur) {
       afficherStatut(
@@ -131,6 +207,42 @@
       afficherStatut('Copie impossible dans ce navigateur : utilisez « Télécharger .md ».', true);
     }
   });
+  // Retrouver ou supprimer un résultat conservé, avec son code.
+  if (formRetrouver) {
+    const signalerCode = (message, erreur) => {
+      statutCode.textContent = message;
+      statutCode.classList.toggle('ana-statut--erreur', Boolean(erreur));
+    };
+    const codeSaisi = () => {
+      const code = champCode.value.trim();
+      if (!/^[A-Za-z0-9_-]{24}$/.test(code)) {
+        signalerCode('Le code compte 24 caractères (lettres, chiffres, - et _).', true);
+        return null;
+      }
+      return code;
+    };
+    formRetrouver.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const code = codeSaisi();
+      if (!code) return;
+      signalerCode('Recherche…');
+      try {
+        const res = await fetch(`${API_BASE_URL}/analyses/${encodeURIComponent(code)}`);
+        const corps = await lireJson(res);
+        if (!res.ok) return signalerCode(corps.erreur || `Erreur ${res.status}.`, true);
+        afficherResultat(corps);
+        afficherConservation(null);
+        signalerCode(`Résultat retrouvé. Conservé jusqu'au ${dateFr(corps.expire_le)}.`);
+      } catch {
+        signalerCode('Impossible de joindre le serveur.', true);
+      }
+    });
+    $('ana-supprimer-code').addEventListener('click', () => {
+      const code = codeSaisi();
+      if (code) supprimer(code, signalerCode);
+    });
+  }
+
   $('ana-md').addEventListener('click', () => derniere && telecharger('analyse-kij.md', enMarkdown(derniere), 'text/markdown'));
   $('ana-json').addEventListener('click', () =>
     derniere && telecharger('analyse-kij.json', JSON.stringify(derniere, null, 2), 'application/json')
