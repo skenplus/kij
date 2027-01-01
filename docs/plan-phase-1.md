@@ -45,9 +45,9 @@ Chaque étape fonctionne seule et peut être mise en ligne seule.
 - [x] Aucun email, téléphone, IBAN ou n° de sécurité sociale de test n'arrive jusqu'à Claude.
 - [x] `/chat` marche toujours comme avant.
 - [x] `npm test` passe sans clé API.
-- [ ] Les 5 types de documents de test sont bien classés (étape B) : documents dans `server/test/fixtures/documents/`, essai réel par `npm run essai:documents` après déploiement.
+- [x] Les 5 types de documents de test sont bien classés (étape B) : essai réel `npm run essai:documents` le 2027-01-01 sur le serveur en ligne (commit 7a80f1c), 5/5, 36 à 67 s par document.
 - [x] Chaîne complète avec rapport et contrôle qualité (étape C), testée avec Claude simulé.
-- [ ] Page d'analyse en ligne (étape D) : `site/analyse.html` faite ; le site en ligne vient de la branche `gh-pages`, qui ne l'a pas encore.
+- [x] Page d'analyse en ligne (étape D) : « Lire un document » sur le site Phare (branche `gh-pages`, `analyse.html`), copie de `site/analyse.html`.
 
 ## Écarts par rapport au plan (2026-12-31)
 - Les prompts des 5 agents du noyau sont dans le registre `agents/agents.json` (AG-2026-003, .1, .2, AG-2026-004, AG-2026-002.2) : une seule source avec la fabrique, et un agent suspendu ne tourne plus en production.

@@ -13,7 +13,7 @@
 | IA / modèle / plateforme | Claude Opus 5.5 (`claude-opus-5-5`) / API Claude (Anthropic) — effort `medium` (vérifié le 2026-12-31, source : Table des modèles du skill claude-api (cache du 2026-11-03)) |
 | Critère décisif du choix | Coordination de plusieurs étapes ; dans le serveur, l'enchaînement est fait par le code (orchestrateur.js) dans le même ordre. |
 | Coût estimé / plafond | 4 à 6 appels par analyse (détection, linguistique, rapport, qualité, une relance au plus) / KIJ_ANALYSES_PAR_JOUR analyses par jour |
-| Statut / preuve | Configuré — N2 — 2026-12-31 — maquette : chaîne exécutée par les tests server/test avec un client simulé, aucun appel réel |
+| Statut / preuve | Testé — N4 — 2027-01-01 — test réel constaté : npm run essai:documents contre https://kij-chat-server.onrender.com (commit 7a80f1c, déploiement dep-dcrgv6gm7kps73990ra0) : 5/5 documents de test bien classés (cv, contrat, facture, rapport, courriel), 36 à 67 s par document |
 | Créé par / le | humain (session Claude Code) / 2026-12-31 (version 1) |
 | Sous-agents | AG-2026-003.1 detection-contenu, AG-2026-003.2 linguistique |
 
@@ -58,4 +58,4 @@ Règles :
 ```
 
 ## Journal d'exécution
-(vide)
+2027-01-01 : Testé (N4), essai réel des 5 documents ; « En service » reste à décider par l'utilisateur.
