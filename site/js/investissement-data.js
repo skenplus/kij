@@ -1,0 +1,173 @@
+/* ========================================
+   KIJ — Écosystème d'investissement : données
+   Source unique de l'échelle de difficulté (page web + prompt).
+   s = [Capital, Savoir, Temps, Risque, Complexité], chaque critère de 0 à 2.
+   Score de difficulté = somme des 5 critères (sur 10).
+   Information pédagogique — ne constitue pas un conseil en investissement.
+   ======================================== */
+
+window.KIJ_INVEST = {
+  criteres: [
+    { k: 'Capital',    d: 'Ticket d’entrée : 0 = moins de 100 €, 1 = de 1 000 à 20 000 €, 2 = plus de 50 000 € ou crédit important' },
+    { k: 'Savoir',     d: 'Expertise : 0 = aucune, 1 = notions (diversification, frais, fiscalité), 2 = expertise métier, juridique ou technique' },
+    { k: 'Temps',      d: 'Implication : 0 = automatique, 1 = suivi trimestriel ou annuel, 2 = gestion active ou véritable métier' },
+    { k: 'Risque',     d: 'Perte possible : 0 = capital garanti, 1 = perte partielle et volatilité, 2 = perte totale, levier ou perte supérieure à la mise' },
+    { k: 'Complexité', d: 'Sortie et cadre : 0 = retrait immédiat et fiscalité simple, 1 = blocage ou fiscalité spécifique, 2 = illiquide plusieurs années, montage juridique ou accès réservé' }
+  ],
+
+  niveaux: [
+    { id: 5, nom: 'Expert / entrepreneurial', min: 8.5, couleur: '#7f1d1d' },
+    { id: 4, nom: 'Très difficile',           min: 7,   couleur: '#b4361b' },
+    { id: 3, nom: 'Difficile',                min: 5.5, couleur: '#c2580c' },
+    { id: 2, nom: 'Accessible',               min: 3.5, couleur: '#2454a0' },
+    { id: 1, nom: 'Facile',                   min: 1.5, couleur: '#1a3a6c' },
+    { id: 0, nom: 'Très facile',              min: 0,   couleur: '#0f7050' }
+  ],
+
+  /* Classés du plus difficile au plus facile. */
+  moyens: [
+    { n: 'Reprise d’entreprise par LBO (holding + dette d’acquisition)', cat: 'Entreprise', s: [2, 2, 2, 2, 2], ticket: 'Apport de 100 k€ à plusieurs M€ + dette', liq: 'Très faible', role: 'Canopée',
+      why: 'Montage de holding, dette d’acquisition, audit, pilotage d’entreprise : perte totale possible et cautions personnelles fréquentes.' },
+    { n: 'Promotion immobilière / marchand de biens', cat: 'Immobilier', s: [2, 2, 2, 2, 1.5], ticket: '100 k€ et plus + financement bancaire', liq: 'Faible', role: 'Canopée',
+      why: 'Foncier, permis, travaux, commercialisation et fiscalité spécifique (TVA, statut de marchand de biens) : un métier à part entière.' },
+    { n: 'Création et développement de sa propre entreprise', cat: 'Entreprise', s: [1.5, 2, 2, 2, 2], ticket: 'De quelques k€ à plusieurs centaines de k€', liq: 'Très faible', role: 'Canopée',
+      why: 'On investit capital ET temps sur un seul projet : risque concentré, mais potentiel le plus élevé de tout l’écosystème.' },
+    { n: 'Hedge funds, club deals et fonds réservés aux investisseurs avertis', cat: 'Non coté', s: [2, 2, 1, 2, 2], ticket: 'Souvent 100 000 € minimum', liq: 'Faible à très faible', role: 'Canopée',
+      why: 'Accès réservé, stratégies peu transparentes, levier possible et frais élevés.' },
+    { n: 'Immobilier d’entreprise en direct (bureaux, murs de commerce, entrepôts)', cat: 'Immobilier', s: [2, 2, 1.5, 1.5, 2], ticket: '200 k€ et plus', liq: 'Faible', role: 'Canopée',
+      why: 'Baux commerciaux, solvabilité des locataires, vacance parfois longue, valeur liée à l’économie locale.' },
+    { n: 'Produits dérivés et vente d’options (futures, options, swaps)', cat: 'Marchés', s: [1.5, 2, 2, 2, 1.5], ticket: 'Dépôt de garantie de quelques k€', liq: 'Élevée (mais pertes rapides)', role: 'Canopée',
+      why: 'Effet de levier, pertes pouvant dépasser la mise (vente d’options non couverte), suivi permanent.' },
+    { n: 'Infrastructures et projets énergétiques en direct', cat: 'Alternatifs', s: [2, 2, 1.5, 1.5, 2], ticket: '100 k€ et plus', liq: 'Très faible (10 à 25 ans)', role: 'Canopée',
+      why: 'Contrats de très long terme, réglementation de l’énergie, risques techniques et de raccordement.' },
+    { n: 'Business angel (startups non cotées en direct)', cat: 'Non coté', s: [1.5, 2, 1.5, 2, 1.5], ticket: '5 000 à 50 000 € par startup', liq: 'Très faible (5 à 10 ans)', role: 'Canopée',
+      why: 'La majorité des startups échouent ; le rendement vient de rares succès, d’où le besoin de nombreuses participations et d’un réseau.' },
+    { n: 'Ventes aux enchères immobilières judiciaires', cat: 'Immobilier', s: [2, 2, 1.5, 1.5, 1.5], ticket: '50 k€ et plus (consignation, avocat obligatoire)', liq: 'Faible', role: 'Canopée',
+      why: 'Avocat obligatoire, visite limitée, biens parfois occupés, frais et délais propres à la procédure.' },
+    { n: 'Franchise ou fonds de commerce', cat: 'Entreprise', s: [2, 1.5, 2, 1.5, 1.5], ticket: '30 k€ à 300 k€ et plus', liq: 'Faible', role: 'Canopée',
+      why: 'On achète un métier : exploitation quotidienne, droit d’entrée, redevances, bail commercial.' },
+    { n: 'Monuments historiques et Malraux', cat: 'Immobilier', s: [2, 1.5, 1.5, 1.5, 2], ticket: '150 k€ et plus', liq: 'Très faible (engagement de conservation)', role: 'Canopée',
+      why: 'Travaux lourds sous contrôle des Architectes des Bâtiments de France, coûts difficiles à maîtriser : risque d’acheter un avantage fiscal plutôt qu’un bon bien.' },
+
+    { n: 'Location courte durée, colocation, immeuble de rapport en gestion directe', cat: 'Immobilier', s: [2, 1.5, 2, 1.5, 1], ticket: '100 k€ et plus (souvent à crédit)', liq: 'Faible', role: 'Branches',
+      why: 'Gestion quotidienne, réglementation en durcissement (meublés de tourisme, performance énergétique), rentabilité liée au taux d’occupation.' },
+    { n: 'Immobilier locatif à l’étranger', cat: 'Immobilier', s: [2, 1.5, 1.5, 1.5, 1.5], ticket: '50 k€ et plus', liq: 'Faible', role: 'Branches',
+      why: 'Droit local, double fiscalité (conventions fiscales), risque de change, gestion à distance.' },
+    { n: 'Art, objets de collection, montres, vins, voitures anciennes', cat: 'Alternatifs', s: [1.5, 2, 1.5, 1.5, 1.5], ticket: '5 k€ et plus', liq: 'Faible', role: 'Branches',
+      why: 'Marché opaque, authentification, frais de transaction élevés, stockage et assurance, aucun revenu.' },
+    { n: 'Viager (occupé ou libre)', cat: 'Immobilier', s: [2, 1.5, 1, 1.5, 2], ticket: 'Bouquet de 30 k€ et plus + rente', liq: 'Très faible', role: 'Branches',
+      why: 'Aléa sur la durée du contrat, dimension éthique, rente due quoi qu’il arrive : notaire indispensable.' },
+    { n: 'Trading à effet de levier (CFD, Forex, turbos, warrants, day trading)', cat: 'Marchés', s: [0.5, 2, 2, 2, 1.5], ticket: 'Dès 100 €', liq: 'Élevée', role: 'Canopée', piege: true,
+      why: 'Ouvert en cinq minutes, mais la majorité des particuliers y perdent de l’argent (avertissements obligatoires des courtiers, études de l’AMF). Nombreuses plateformes non autorisées.' },
+    { n: 'DeFi, staking, NFT, jetons spéculatifs', cat: 'Crypto', s: [0.5, 2, 1.5, 2, 2], ticket: 'Dès 10 €', liq: 'Variable, parfois nulle', role: 'Canopée', piege: true,
+      why: 'Piratages, escroqueries (« rug pull »), perte des clés, protocoles non régulés, fiscalité complexe.' },
+    { n: 'Propriété intellectuelle et royalties (musique, brevets, licences)', cat: 'Alternatifs', s: [1.5, 2, 1, 1.5, 1.5], ticket: '5 k€ et plus', liq: 'Faible', role: 'Branches',
+      why: 'Valorisation incertaine, droits limités dans le temps, revenus dépendants d’un catalogue ou d’un licencié.' },
+    { n: 'Rachat de sites web, e-commerce ou logiciels SaaS', cat: 'Entreprise', s: [1.5, 1.5, 2, 1.5, 1], ticket: '10 k€ et plus', liq: 'Faible', role: 'Branches',
+      why: 'Vérifier trafic et revenus, dépendance aux algorithmes et plateformes, travail d’exploitation continu.' },
+    { n: 'Girardin industriel (outre-mer)', cat: 'Défiscalisation', s: [1.5, 1.5, 0.5, 2, 2], ticket: '5 k€ et plus, versement unique', liq: 'Nulle (capital non restitué)', role: 'Branches',
+      why: 'Versement à fonds perdus contre une réduction d’impôt ; risque de remise en cause fiscale si le montage défaille.' },
+    { n: 'Forêts, terres agricoles, vignes en direct', cat: 'Alternatifs', s: [2, 1.5, 1.5, 1, 1.5], ticket: '50 k€ et plus', liq: 'Très faible', role: 'Branches',
+      why: 'Gestion technique (sylviculture, fermage), droit rural, aléas climatiques ; rendement faible mais actif tangible.' },
+    { n: 'Immobilier locatif classique à crédit (nu ou meublé LMNP)', cat: 'Immobilier', s: [2, 1.5, 1.5, 1, 1], ticket: 'Apport de 10 à 20 % + crédit', liq: 'Faible', role: 'Branches',
+      why: 'Levier du crédit, emplacement, gestion locative, choix du régime fiscal ; règles en évolution (DPE, fiscalité des meublés).' },
+
+    { n: 'Sélection d’actions en direct (stock picking)', cat: 'Marchés', s: [0.5, 2, 1.5, 1.5, 1], ticket: 'Dès 100 €', liq: 'Élevée', role: 'Branches', piege: true,
+      why: 'Acheter une action est facile ; battre durablement un indice est rare, même pour les professionnels.' },
+    { n: 'Achat de sa résidence principale', cat: 'Immobilier', s: [2, 1, 1, 1, 1.5], ticket: 'Apport + crédit sur 20 à 25 ans', liq: 'Faible', role: 'Tronc',
+      why: 'Le plus gros achat d’une vie : frais d’acquisition, mobilité réduite. Un actif d’usage avant d’être un placement.' },
+    { n: 'Nue-propriété (immobilier ou SCPI démembrées)', cat: 'Immobilier', s: [1.5, 1.5, 0.5, 1, 2], ticket: '50 k€ et plus (immobilier), quelques k€ (SCPI)', liq: 'Très faible jusqu’au terme', role: 'Branches',
+      why: 'Décote à l’achat contre absence de revenus pendant une durée fixée ; peu de revente possible avant le terme.' },
+    { n: 'Crowdequity (capital de PME via plateforme)', cat: 'Non coté', s: [0.5, 1.5, 1, 2, 1.5], ticket: 'Dès 100 à 1 000 €', liq: 'Très faible', role: 'Branches',
+      why: 'Capital de sociétés non cotées : perte totale possible, sortie incertaine, dilution.' },
+    { n: 'Obligations d’entreprises en direct, haut rendement', cat: 'Marchés', s: [1, 1.5, 1, 1.5, 1], ticket: '1 000 € et plus par ligne', liq: 'Moyenne', role: 'Branches',
+      why: 'Analyse du risque de crédit, marché peu liquide pour les particuliers, défaut possible.' },
+    { n: 'Produits structurés (autocall, capital « protégé » sous conditions)', cat: 'Marchés', s: [1, 1.5, 0.5, 1.5, 1.5], ticket: '1 000 € et plus', liq: 'Moyenne à faible', role: 'Branches',
+      why: 'Mécanismes conditionnels (barrières, rappels anticipés), risque de l’émetteur, frais peu visibles.' },
+    { n: 'Crypto-actifs majeurs (bitcoin, ether) via un prestataire agréé', cat: 'Crypto', s: [0.5, 1.5, 1, 2, 1], ticket: 'Dès 10 €', liq: 'Élevée', role: 'Branches', piege: true,
+      why: 'Achat simple, mais volatilité extrême (baisses de 50 à 80 % déjà observées), conservation des actifs, déclarations fiscales.' },
+    { n: 'Private equity via FCPR, FCPI ou FIP', cat: 'Non coté', s: [1, 1, 0.5, 1.5, 2], ticket: '1 000 € et plus', liq: 'Très faible (blocage 5 à 10 ans)', role: 'Branches',
+      why: 'Frais élevés, performances très dispersées ; avantage fiscal éventuel à vérifier chaque année.' },
+    { n: 'SOFICA (financement du cinéma)', cat: 'Défiscalisation', s: [1, 1, 0.5, 1.5, 2], ticket: '1 000 € et plus', liq: 'Très faible (5 à 10 ans)', role: 'Branches',
+      why: 'Réduction d’impôt contre un capital bloqué et non garanti.' },
+    { n: 'Résidences gérées en LMNP (étudiantes, seniors, tourisme)', cat: 'Immobilier', s: [2, 1, 0.5, 1.5, 1], ticket: '100 k€ et plus', liq: 'Faible', role: 'Branches',
+      why: 'Gestion déléguée par bail commercial, mais dépendance à l’exploitant et prix d’achat souvent élevés.' },
+    { n: 'Crowdfunding immobilier (obligations de promoteurs)', cat: 'Immobilier', s: [0.5, 1, 0.5, 2, 1.5], ticket: 'Dès 100 à 1 000 €', liq: 'Très faible (12 à 36 mois)', role: 'Branches', piege: true,
+      why: 'Taux affichés élevés, mais retards et défauts en forte hausse depuis le retournement immobilier : diversifier sur de nombreux projets.' },
+    { n: 'Groupements forestiers ou viticoles (GFI, GFV)', cat: 'Alternatifs', s: [1, 1, 0.5, 1, 2], ticket: '1 000 à 5 000 € et plus', liq: 'Très faible', role: 'Branches',
+      why: 'Rendement faible, avantages fiscaux (IFI, transmission) sous conditions, revente difficile.' },
+    { n: 'Non coté « evergreen », ELTIF, dette privée', cat: 'Non coté', s: [1, 1, 0.5, 1.5, 1.5], ticket: '1 000 € et plus (souvent en assurance-vie)', liq: 'Faible à moyenne (rachats plafonnés)', role: 'Branches',
+      why: 'Accès simplifié au capital-investissement, mais frais, valorisation lissée et liquidité limitée en période de crise.' },
+
+    { n: 'Crowdlending PME et énergies renouvelables', cat: 'Non coté', s: [0.5, 1, 0.5, 1.5, 1.5], ticket: 'Dès 20 à 100 €', liq: 'Très faible (jusqu’à l’échéance)', role: 'Branches',
+      why: 'Prêts à des entreprises : défauts possibles, diversification sur de nombreux projets, plateforme agréée PSFP obligatoire.' },
+    { n: 'Box, parkings, caves, garages', cat: 'Immobilier', s: [1.5, 1, 1, 0.5, 1], ticket: '5 000 à 30 000 €', liq: 'Faible', role: 'Branches',
+      why: 'Petit ticket, gestion légère, encadrement locatif réduit ; l’emplacement fait tout.' },
+    { n: 'Rénovation énergétique, panneaux solaires sur son logement', cat: 'Impact', s: [1.5, 1, 0.5, 0.5, 1.5], ticket: '3 000 à 20 000 € (aides possibles)', liq: 'Nulle (intégré au bien)', role: 'Racines',
+      why: 'Rendement = économies d’énergie + valeur du logement ; aides publiques à vérifier (France Rénov’).' },
+    { n: 'Club d’investissement entre particuliers', cat: 'Marchés', s: [0.5, 1, 1.5, 1, 1], ticket: '20 à 100 € par mois', liq: 'Moyenne', role: 'Branches',
+      why: 'Apprendre en groupe à gérer un vrai portefeuille ; demande assiduité et organisation.' },
+    { n: 'SCPI en pleine propriété (pierre-papier)', cat: 'Immobilier', s: [1, 0.5, 0.5, 1, 1.5], ticket: '200 à 1 000 € la part', liq: 'Faible (délais de revente)', role: 'Tronc',
+      why: 'Immobilier sans gestion, revenus réguliers, mais frais d’entrée de 8 à 12 % et baisses de prix de parts observées depuis 2023.' },
+    { n: 'Or physique (pièces, lingots)', cat: 'Alternatifs', s: [1, 1, 0.5, 1, 1], ticket: 'Dès quelques centaines d’euros', liq: 'Moyenne', role: 'Branches',
+      why: 'Valeur refuge sans revenu : stockage, assurance, écarts achat-revente, fiscalité spécifique.' },
+    { n: 'Assurance-vie en unités de compte (gestion libre)', cat: 'Épargne', s: [0.5, 1, 0.5, 1, 1], ticket: 'Dès 50 à 500 €', liq: 'Bonne (rachat en quelques jours)', role: 'Tronc',
+      why: 'Le contrat est simple, le choix des supports demande des notions ; capital non garanti.' },
+    { n: 'Or papier, ETC et ETP crypto (produits cotés)', cat: 'Marchés', s: [0.5, 1, 0.5, 1.5, 0.5], ticket: 'Dès 10 €', liq: 'Élevée', role: 'Branches',
+      why: 'Exposition simple via un compte-titres, mais forte volatilité et frais à surveiller.' },
+    { n: 'Foncières cotées (SIIC, REIT)', cat: 'Immobilier', s: [0.5, 1, 0.5, 1, 0.5], ticket: 'Dès 10 €', liq: 'Élevée', role: 'Branches',
+      why: 'Immobilier revendable en un clic via la Bourse, avec la volatilité des actions.' },
+    { n: 'Fonds gérés activement (SICAV, FCP)', cat: 'Marchés', s: [0.5, 1, 0.5, 1, 0.5], ticket: 'Dès 10 à 100 €', liq: 'Élevée', role: 'Tronc',
+      why: 'Délégation à un gérant ; frais souvent de 1,5 à 2,5 % par an qui pèsent lourd sur le long terme.' },
+    { n: 'Obligations d’État et fonds obligataires datés', cat: 'Marchés', s: [0.5, 1, 0.5, 0.5, 1], ticket: 'Dès 100 €', liq: 'Bonne (fonds), moyenne (titres en direct)', role: 'Tronc',
+      why: 'Rendement connu si conservé jusqu’à l’échéance ; risque de taux en cas de revente anticipée.' },
+    { n: 'Microfinance et épargne solidaire (label Finansol)', cat: 'Impact', s: [0.5, 0.5, 0.5, 1, 1], ticket: 'Dès 10 à 20 €', liq: 'Faible à moyenne', role: 'Branches',
+      why: 'Impact social direct, rendement faible ou nul, fonds labellisés faciles d’accès.' },
+
+    { n: 'ETF monde en versements programmés (PEA ou compte-titres)', cat: 'Marchés', s: [0.5, 1, 0.5, 1, 0], ticket: 'Dès 10 à 50 € par mois', liq: 'Élevée', role: 'Tronc',
+      why: 'Diversification mondiale, frais très bas, automatisable. Seule vraie difficulté : traverser des baisses de 30 à 50 % sans vendre.' },
+    { n: 'Gestion pilotée, mandat de gestion, robo-advisor', cat: 'Épargne', s: [0.5, 0, 0, 1, 1], ticket: 'Dès 100 à 1 000 €', liq: 'Bonne', role: 'Tronc',
+      why: 'Tout est délégué selon votre profil ; vérifier les frais totaux (gestion + contrat + fonds).' },
+    { n: 'Épargne salariale (PEE, PERECO, intéressement, participation)', cat: 'Épargne', s: [0, 0.5, 0, 1, 0.5], ticket: 'Dès 0 € (primes versées)', liq: 'Bloquée 5 ans (PEE) ou jusqu’à la retraite (PERECO), cas de déblocage', role: 'Tronc',
+      why: 'L’abondement de l’employeur est un rendement immédiat ; éviter de tout concentrer sur les actions de son employeur.' },
+    { n: 'Assurance-vie en fonds en euros', cat: 'Épargne', s: [0.5, 0.5, 0, 0, 1], ticket: 'Dès 50 à 500 €', liq: 'Bonne (quelques jours)', role: 'Tronc',
+      why: 'Capital garanti par l’assureur (hors frais), rendement modéré : l’amortisseur de l’écosystème.' },
+    { n: 'Parts sociales de banque mutualiste', cat: 'Épargne', s: [0, 0.5, 0, 0.5, 1], ticket: 'Dès quelques euros la part', liq: 'Moyenne (remboursement avec délai)', role: 'Racines',
+      why: 'Devenir sociétaire de sa banque ; rémunération plafonnée, capital théoriquement non garanti.' },
+    { n: 'PEAC — Plan d’épargne avenir climat (moins de 21 ans)', cat: 'Épargne', s: [0, 0.5, 0, 0.5, 1], ticket: 'Dès 0 € (versements de la famille)', liq: 'Bloqué jusqu’aux 18 ans et 5 ans minimum', role: 'Tronc',
+      why: 'Épargne longue pour les jeunes, gestion pilotée orientée transition, gains exonérés : conditions à vérifier.' },
+    { n: 'Compte à terme', cat: 'Épargne', s: [0.5, 0, 0, 0, 1], ticket: 'Dès 1 000 à 5 000 €', liq: 'Bloqué jusqu’à l’échéance (pénalités)', role: 'Racines',
+      why: 'Taux fixe connu d’avance, capital garanti, intérêts imposables.' },
+    { n: 'PEL et CEL (épargne logement)', cat: 'Épargne', s: [0, 0.5, 0, 0, 1], ticket: 'Dès 225 € (PEL), 300 € (CEL)', liq: 'PEL : retrait = clôture', role: 'Racines',
+      why: 'Taux fixé à l’ouverture (PEL), droit à prêt immobilier ; intérêts imposables.' },
+
+    { n: 'Livrets bancaires fiscalisés (« super livrets »)', cat: 'Épargne', s: [0, 0.5, 0, 0, 0.5], ticket: 'Dès 10 €', liq: 'Immédiate', role: 'Racines',
+      why: 'Lire les taux promotionnels temporaires ; intérêts imposables.' },
+    { n: 'Livret jeune (12 à 25 ans)', cat: 'Épargne', s: [0, 0, 0, 0, 0.5], ticket: 'Dès 10 €', liq: 'Immédiate', role: 'Racines',
+      why: 'Plafond bas, taux au moins égal au Livret A, intérêts exonérés.' },
+    { n: 'Livrets réglementés : Livret A, LDDS, LEP', cat: 'Épargne', s: [0, 0, 0, 0, 0.5], ticket: 'Dès 10 €', liq: 'Immédiate', role: 'Racines',
+      why: 'Capital garanti, intérêts exonérés, taux fixé par l’État. LEP réservé aux revenus modestes : à ouvrir en priorité si vous y avez droit.' }
+  ],
+
+  /* Prérequis : à poser avant tout investissement. */
+  fondations: [
+    { n: 'Rembourser les dettes coûteuses', d: 'Solder un crédit renouvelable ou un découvert revient à obtenir un rendement garanti égal à son taux.' },
+    { n: 'Constituer un fonds d’urgence', d: 'Trois à six mois de dépenses sur des livrets disponibles immédiatement.' },
+    { n: 'Investir en soi', d: 'Formation, compétences, santé, réseau : le capital humain finance tout le reste (CPF, aides à la formation).' },
+    { n: 'Se protéger', d: 'Assurances, prévoyance, complémentaire santé : éviter qu’un accident de la vie ne détruise l’écosystème.' },
+    { n: 'Piloter son budget', d: 'Connaître sa capacité d’épargne et « se payer en premier » par un virement automatique le jour de la paie.' }
+  ],
+
+  /* Contenants fiscaux, du plus difficile au plus facile. */
+  enveloppes: [
+    { n: 'Holding patrimoniale (société à l’IS)', score: 9, contenu: 'Participations, immobilier, trésorerie de l’entreprise', atout: 'Réinvestir dividendes et produits de cession dans un cadre fiscal adapté', limite: 'Montage, comptabilité, règles anti-abus : expert-comptable et avocat indispensables' },
+    { n: 'SCI (à l’IR ou à l’IS)', score: 7, contenu: 'Immobilier', atout: 'Détenir et transmettre un bien à plusieurs', limite: 'Statuts, comptabilité, fiscalité très différente selon IR ou IS' },
+    { n: 'Contrat de capitalisation, assurance-vie luxembourgeoise', score: 6, contenu: 'Fonds en euros, unités de compte, fonds dédiés', atout: 'Gros patrimoines, transmission par donation, protection renforcée', limite: 'Tickets d’entrée élevés, frais à négocier' },
+    { n: 'Compte-titres ordinaire (CTO)', score: 4, contenu: 'Toutes les valeurs cotées du monde', atout: 'Aucun plafond, aucun blocage', limite: 'Aucun avantage fiscal : gains taxés chaque année au barème ou au prélèvement forfaitaire' },
+    { n: 'PER individuel', score: 4, contenu: 'Fonds en euros, unités de compte, gestion pilotée', atout: 'Versements déductibles du revenu imposable (dans des plafonds)', limite: 'Bloqué jusqu’à la retraite, sauf achat de la résidence principale et accidents de la vie' },
+    { n: 'PEA, PEA-PME, PEA jeune', score: 3, contenu: 'Actions européennes et ETF éligibles', atout: 'Gains exonérés d’impôt sur le revenu après 5 ans (prélèvements sociaux dus)', limite: 'Plafond de versements, univers limité' },
+    { n: 'Assurance-vie', score: 2.5, contenu: 'Fonds en euros, unités de compte, SCPI, non coté', atout: 'Fiscalité allégée après 8 ans, transmission hors succession dans certaines limites', limite: 'Frais variables selon les contrats : comparer' },
+    { n: 'Épargne salariale (PEE, PERECO)', score: 2, contenu: 'Fonds d’épargne salariale', atout: 'Abondement de l’employeur, primes défiscalisées si placées', limite: 'Choix de fonds limité, blocage' },
+    { n: 'Livrets réglementés', score: 0.5, contenu: 'Épargne disponible', atout: 'Garantis, exonérés, disponibles', limite: 'Plafonnés, rendement souvent proche de l’inflation' }
+  ]
+};

@@ -1,0 +1,18 @@
+Camille Exemple
+Technicienne support informatique
+contact : camille.exemple@example.com
+
+EXPÉRIENCE
+2021-2025 : Technicienne support N2, société fictive Atelier Nord
+- Gestion des comptes Active Directory et des postes Windows 11
+- Déploiement d'applications avec Intune
+2019-2021 : Technicienne N1, centre de services fictif
+
+FORMATION
+2019 : BTS SIO option SISR
+
+COMPÉTENCES
+Active Directory, Microsoft 365, Intune, PowerShell, ITIL
+
+LANGUES
+Anglais : B2

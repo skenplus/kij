@@ -1,13 +1,6 @@
 import "dotenv/config";
-import { readFileSync } from "fs";
-import { fileURLToPath } from "url";
-import { dirname, join } from "path";
-import express from "express";
-import cors from "cors";
-import rateLimit from "express-rate-limit";
 import Anthropic from "@anthropic-ai/sdk";
-
-const __dirname = dirname(fileURLToPath(import.meta.url));
+import { createApp } from "./src/app.js";
 
 const PORT = process.env.PORT || 3000;
 const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || "")
@@ -22,74 +15,13 @@ if (!process.env.ANTHROPIC_API_KEY) {
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
-const SYSTEM_PROMPT = readFileSync(
-  join(__dirname, "../prompts/plateforme_aide_humanitaire_professionnelle.md"),
-  "utf-8"
-);
-
-const MAX_MESSAGES = 20;
-const MAX_MESSAGE_LENGTH = 4000;
-
-function isValidConversation(messages) {
-  if (!Array.isArray(messages) || messages.length === 0 || messages.length > MAX_MESSAGES) {
-    return false;
-  }
-  return messages.every(
-    (m) =>
-      m &&
-      (m.role === "user" || m.role === "assistant") &&
-      typeof m.content === "string" &&
-      m.content.trim().length > 0 &&
-      m.content.length <= MAX_MESSAGE_LENGTH
-  );
-}
-
-const app = express();
-app.disable("x-powered-by");
-app.use(express.json({ limit: "20kb" }));
-app.use(
-  cors({
-    origin: ALLOWED_ORIGINS.length > 0 ? ALLOWED_ORIGINS : false,
-  })
-);
-
-const chatLimiter = rateLimit({
-  windowMs: 60 * 1000,
-  max: 20,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { reply: "Trop de requêtes. Merci de réessayer dans une minute." },
-});
-
-app.get("/health", (req, res) => {
-  res.json({ status: "ok" });
-});
-
-app.post("/chat", chatLimiter, async (req, res) => {
-  const { messages } = req.body ?? {};
-
-  if (!isValidConversation(messages)) {
-    return res.status(400).json({
-      reply: "Requête invalide : fournissez un tableau de messages non vide (1 à 20 messages, 4000 caractères max chacun).",
-    });
-  }
-
-  try {
-    const response = await anthropic.messages.create({
-      model: "claude-haiku-4-5-20251001",
-      max_tokens: 4096,
-      system: SYSTEM_PROMPT,
-      messages,
-    });
-
-    const block = response.content?.[0];
-    const reply = block && block.type === "text" ? block.text : "";
-
-    res.json({ reply: reply || "Désolé, je n'ai pas pu générer de réponse." });
-  } catch (error) {
-    console.error("Erreur API Claude:", error);
-    res.status(502).json({ reply: "Erreur serveur IA. Merci de réessayer plus tard." });
-  }
+const app = createApp({
+  anthropic,
+  allowedOrigins: ALLOWED_ORIGINS,
+  modelAnalyse: process.env.KIJ_MODEL_ANALYSE || undefined,
+  modelDetection: process.env.KIJ_MODEL_DETECTION || undefined,
+  modelChat: process.env.KIJ_MODEL_CHAT || undefined,
+  analysesParJour: process.env.KIJ_ANALYSES_PAR_JOUR ? Number(process.env.KIJ_ANALYSES_PAR_JOUR) : undefined,
 });
 
 app.listen(PORT, () => {
