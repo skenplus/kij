@@ -167,7 +167,8 @@ td { padding: 14px 14px 14px 0; border-top: 2px solid var(--line); vertical-alig
   .projet-liens { grid-template-columns: repeat(2, max-content); }
   .suite .btn, .cta-section .btn { width: auto; }
 }
-@media (min-width: 860px) { .nav-links { display: flex; } .hamburger, .mobile-menu, .mobile-menu.open { display: none; } }
+/* Sept liens : le menu complet s'affiche à partir de 1040 px, sinon le bouton de menu. */
+@media (min-width: 1040px) { .nav-links { display: flex; } .nav-links a { white-space: nowrap; } .hamburger, .mobile-menu, .mobile-menu.open { display: none; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
 
 /* Identité KIJ : bleu marine et orange du premier logo, un cœur, et une police dessinée pour les personnes qui voient mal. */
