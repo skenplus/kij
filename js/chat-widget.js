@@ -63,7 +63,7 @@
       transform: translateX(-50%);
       z-index: 9998;
       width: min(420px, calc(100vw - 24px));
-      height: min(560px, calc(100vh - 110px));
+      height: min(460px, calc(100vh - 180px));
       background: #0f172a;
       border-radius: 20px;
       box-shadow: 0 12px 48px rgba(0,0,0,0.6);
